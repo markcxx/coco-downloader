@@ -90,51 +90,53 @@ export function QualitySelectModal({
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.97 }}
-            transition={{ duration: 0.18 }}
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 400, damping: 34, mass: 0.85 }}
             onClick={(event) => event.stopPropagation()}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-lg outline-none"
+            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-border-dock bg-surface-panel shadow-panel backdrop-blur-2xl outline-none"
           >
-            <div className="relative overflow-hidden p-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary-soft/45 to-transparent"
-              />
+            <div className="flex items-center justify-between gap-3 border-b border-border-hairline px-5 py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft/80 text-primary"
+                >
+                  <Music2 className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    id={titleId}
+                    className="truncate text-base font-semibold leading-6 text-text-primary"
+                  >
+                    {title}
+                  </h2>
+                  <p
+                    id={descriptionId}
+                    className="mt-0.5 truncate text-xs leading-4 text-text-muted"
+                  >
+                    {description}
+                  </p>
+                </div>
+              </div>
 
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="关闭音质选择"
                 title="关闭"
-                className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
+            </div>
 
-              <div className="relative">
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                  <Music2 className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <h2
-                  id={titleId}
-                  className="text-xl font-bold text-text-primary"
-                >
-                  {title}
-                </h2>
-                <p
-                  id={descriptionId}
-                  className="mt-1.5 text-sm leading-6 text-text-secondary"
-                >
-                  {description}
-                </p>
-              </div>
-
+            <div className="px-5 py-4">
               <div
                 role="radiogroup"
                 aria-label="可选音质列表"
-                className="relative mt-5 grid gap-2.5"
+                className="grid gap-2"
               >
                 {options.map((option) => {
                   const active = option.value === value;
@@ -146,23 +148,23 @@ export function QualitySelectModal({
                       aria-checked={active}
                       onClick={() => onChange(option.value)}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                        "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                         active
-                          ? "border-primary/45 bg-primary-soft/55 text-primary shadow-sm"
-                          : "border-border bg-surface text-text-primary hover:border-border-strong hover:bg-surface-subtle"
+                          ? "border-primary/45 bg-primary-soft/50 text-primary shadow-sm"
+                          : "border-border-hairline bg-surface-card text-text-primary hover:border-border hover:bg-surface-card-hover"
                       )}
                     >
-                      <div>
-                        <div className="text-sm font-semibold">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold leading-5">
                           {option.label}
                         </div>
-                        <div className="mt-0.5 text-xs uppercase tracking-wider text-text-muted">
-                          {option.quality} / {option.format}
+                        <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wide text-text-muted">
+                          {option.quality} · {option.format}
                         </div>
                       </div>
                       <div
                         className={cn(
-                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
+                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
                           active
                             ? "border-primary bg-primary text-on-primary"
                             : "border-border-strong text-transparent"
@@ -174,20 +176,20 @@ export function QualitySelectModal({
                   );
                 })}
               </div>
+            </div>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-5 text-text-muted">
-                  实际格式和音质以渠道返回的文件为准；可用音质取决于所选渠道及歌曲。
-                </p>
-                <button
-                  type="button"
-                  onClick={onConfirm}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  开始下载
-                </button>
-              </div>
+            <div className="flex flex-col gap-3 border-t border-border-hairline px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[11px] leading-4 text-text-muted">
+                实际格式和音质以渠道返回文件为准。
+              </p>
+              <button
+                type="button"
+                onClick={onConfirm}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                开始下载
+              </button>
             </div>
           </motion.div>
         </div>

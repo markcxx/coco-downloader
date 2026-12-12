@@ -106,26 +106,26 @@ export function ConfirmDialog({
             aria-labelledby={titleId}
             aria-describedby={description ? descriptionId : undefined}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: 0.18 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ type: "spring", stiffness: 400, damping: 34, mass: 0.85 }}
             className={cn(
-              "relative z-10 w-full max-w-md rounded-xl border border-border bg-surface-elevated p-6 shadow-lg outline-none"
+              "relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-border-dock bg-surface-panel shadow-panel backdrop-blur-2xl outline-none"
             )}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4">
               <div className="min-w-0">
                 <h2
                   id={titleId}
-                  className="text-lg font-semibold leading-6 text-text-primary"
+                  className="text-base font-semibold leading-6 text-text-primary sm:text-[17px]"
                 >
                   {title}
                 </h2>
                 {description ? (
                   <p
                     id={descriptionId}
-                    className="mt-2 text-sm leading-6 text-text-secondary"
+                    className="mt-1.5 text-sm leading-6 text-text-secondary"
                   >
                     {description}
                   </p>
@@ -139,14 +139,14 @@ export function ConfirmDialog({
                 onClick={onCancel}
                 className="-mr-1 -mt-1"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-[18px] w-[18px]" aria-hidden="true" />
               </Button>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3">
+            <div className="flex items-center justify-end gap-2.5 border-t border-border-hairline px-5 py-3.5">
               <Button
                 variant="secondary"
-                size="md"
+                size="sm"
                 pill
                 disabled={busy}
                 onClick={onCancel}
@@ -155,7 +155,7 @@ export function ConfirmDialog({
               </Button>
               <Button
                 variant={danger ? "danger" : "primary"}
-                size="md"
+                size="sm"
                 pill
                 disabled={busy}
                 onClick={onConfirm}

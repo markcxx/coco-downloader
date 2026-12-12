@@ -88,12 +88,12 @@ export function Sheet({
   return createPortal(
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-stretch">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:p-3">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
             className="fixed inset-0 bg-surface-overlay backdrop-blur-sm"
             aria-hidden="true"
@@ -106,26 +106,24 @@ export function Sheet({
             aria-labelledby={titleId}
             aria-describedby={description ? descriptionId : undefined}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 24, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.9 }}
             className={cn(
-              "relative z-10 flex w-full flex-col bg-surface-elevated text-text-primary shadow-lg outline-none",
-              "max-h-[85dvh] rounded-t-2xl border-t border-border",
-              "sm:max-h-none sm:h-full sm:max-w-[400px] sm:rounded-none sm:border-t-0",
-              side === "right"
-                ? "sm:ml-auto sm:border-l sm:border-border"
-                : "sm:mr-auto sm:border-r sm:border-border",
+              "relative z-10 flex w-full flex-col overflow-hidden bg-surface-panel text-text-primary shadow-panel backdrop-blur-2xl outline-none",
+              "max-h-[88dvh] rounded-t-[20px] border-t border-border-dock",
+              "sm:h-full sm:max-h-none sm:max-w-[424px] sm:rounded-2xl sm:border sm:border-border-dock",
+              side === "right" ? "sm:ml-auto" : "sm:mr-auto",
               className
             )}
           >
             {/* Mobile grab indicator */}
-            <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
-              <span className="h-1 w-10 rounded-full bg-border-strong" />
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-border-strong/70" />
             </div>
 
-            <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-5 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-border-hairline px-5 py-4">
               <div className="min-w-0">
                 <h2
                   id={titleId}
@@ -160,7 +158,7 @@ export function Sheet({
             </div>
 
             {footer ? (
-              <div className="border-t border-border-subtle px-5 py-3">
+              <div className="border-t border-border-hairline px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
                 {footer}
               </div>
             ) : null}

@@ -1,23 +1,20 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
   Download,
-  ExternalLink,
-  Loader2,
-  Music,
+  Inbox,
   RotateCcw,
+  Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
-import Image from "next/image";
-import type { DownloadTask } from "@/types/download";
+import { DownloadTaskCard, formatBytes } from "@/components/download/DownloadTaskCard";
+import { Panel } from "@/components/ui/Panel";
 import { isActiveDownload, isDownloadHistory } from "@/lib/download-history";
 import { cn } from "@/lib/utils";
-import { BrowserDownloadNotice } from "@/components/BrowserDownloadNotice";
+import type { DownloadTask } from "@/types/download";
 
 interface DownloadDrawerProps {
   isOpen: boolean;
@@ -30,95 +27,83 @@ interface DownloadDrawerProps {
   onRetryTask?: (taskId: string) => void;
 }
 
-const FOCUSABLE_SELECTOR = [
-  "a[href]",
-  "button:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  '[tabindex]:not([tabindex="-1"])',
-].join(", ");
+type DownloadTab = "downloading" | "completed" | "failed";
 
-function getDrawerFocusableElements(container: HTMLElement | null): HTMLElement[] {
-  if (!container) return [];
-  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) =>
-      !element.hasAttribute("disabled") &&
-      element.getAttribute("aria-hidden") !== "true"
-  );
+type TaskDateGroup = {
+  label: "今天" | "昨天" | "更早";
+  items: DownloadTask[];
+};
+
+function groupTasksByDate(tasks: DownloadTask[]): TaskDateGroup[] {
+  const now = new Date();
+  const todayStart = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  ).getTime();
+  const yesterdayStart = todayStart - 86_400_000;
+
+  const today: DownloadTask[] = [];
+  const yesterday: DownloadTask[] = [];
+  const earlier: DownloadTask[] = [];
+
+  for (const task of tasks) {
+    if (task.startTime >= todayStart) {
+      today.push(task);
+    } else if (task.startTime >= yesterdayStart) {
+      yesterday.push(task);
+    } else {
+      earlier.push(task);
+    }
+  }
+
+  const groups: TaskDateGroup[] = [];
+  if (today.length > 0) groups.push({ label: "今天", items: today });
+  if (yesterday.length > 0) groups.push({ label: "昨天", items: yesterday });
+  if (earlier.length > 0) groups.push({ label: "更早", items: earlier });
+  return groups;
 }
 
-function DownloadDrawerLifecycle({
-  isOpen,
-  onClose,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-}) {
-  const onCloseRef = useRef(onClose);
+function getAggregateProgress(tasks: DownloadTask[]) {
+  const transferTasks = tasks.filter(
+    (task) => task.status === "downloading" || task.status === "pending"
+  );
+  if (transferTasks.length === 0) return null;
 
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
+  const knownByteTasks = transferTasks.filter(
+    (task) => typeof task.totalBytes === "number" && task.totalBytes > 0
+  );
+  const receivedSum = knownByteTasks.reduce(
+    (sum, task) => sum + (task.receivedBytes ?? 0),
+    0
+  );
+  const totalSum = knownByteTasks.reduce(
+    (sum, task) => sum + (task.totalBytes ?? 0),
+    0
+  );
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+  const percent =
+    totalSum > 0 && knownByteTasks.length === transferTasks.length
+      ? Math.min(100, Math.round((receivedSum / totalSum) * 100))
+      : Math.round(
+          transferTasks.reduce(
+            (sum, task) => sum + (Number.isFinite(task.progress) ? task.progress : 0),
+            0
+          ) / transferTasks.length
+        );
 
-    const getPanel = () =>
-      document.querySelector<HTMLElement>('[data-download-drawer="true"]');
+  const sizeLabel =
+    totalSum > 0
+      ? `${formatBytes(receivedSum)} / ${formatBytes(totalSum)}`
+      : receivedSum > 0
+        ? formatBytes(receivedSum)
+        : undefined;
 
-    const frame = requestAnimationFrame(() => {
-      const panel = getPanel();
-      const focusable = getDrawerFocusableElements(panel);
-      (focusable[0] ?? panel)?.focus();
-    });
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onCloseRef.current();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-      const panel = getPanel();
-      if (!panel) return;
-      const focusable = getDrawerFocusableElements(panel);
-      if (focusable.length === 0) {
-        event.preventDefault();
-        panel.focus();
-        return;
-      }
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement as HTMLElement | null;
-
-      if (event.shiftKey) {
-        if (!active || active === first || !panel.contains(active)) {
-          event.preventDefault();
-          last.focus();
-        }
-      } else if (!active || active === last || !panel.contains(active)) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus?.();
-    };
-  }, [isOpen]);
-
-  return null;
+  return {
+    count: transferTasks.length,
+    percent: Math.max(0, Math.min(100, percent)),
+    sizeLabel,
+  };
 }
 
 export function DownloadDrawer({
@@ -130,9 +115,7 @@ export function DownloadDrawer({
   onClearCompleted,
   onRetryTask,
 }: DownloadDrawerProps) {
-  const [activeTab, setActiveTab] = useState<"downloading" | "completed">(
-    "downloading"
-  );
+  const [activeTab, setActiveTab] = useState<DownloadTab>("downloading");
 
   const sortedTasks = [...tasks].sort((a, b) => {
     if (a.status === "downloading" && b.status !== "downloading") return -1;
@@ -140,335 +123,279 @@ export function DownloadDrawer({
     return b.startTime - a.startTime;
   });
 
-  const downloadingCount = tasks.filter((t) => t.status === "downloading").length;
-  const activeCount = tasks.filter(isActiveDownload).length;
-  const completedCount = tasks.filter(isDownloadHistory).length;
+  const activeTasks = sortedTasks.filter(isActiveDownload);
+  const historyTasks = sortedTasks.filter(isDownloadHistory);
+  const failedTasks = sortedTasks.filter((task) => task.status === "error");
+  const completedOnlyCount = tasks.filter(
+    (task) => task.status === "completed"
+  ).length;
+
+  const activeCount = activeTasks.length;
+  const historyCount = historyTasks.length;
+  const failedCount = failedTasks.length;
+  const hasHistory = historyCount > 0;
 
   const filteredTasks =
     activeTab === "downloading"
-      ? sortedTasks.filter(isActiveDownload)
-      : sortedTasks.filter(isDownloadHistory);
+      ? activeTasks
+      : activeTab === "failed"
+        ? failedTasks
+        : historyTasks;
+
+  const aggregate = getAggregateProgress(tasks);
+  const showDateGroups = activeTab !== "downloading";
+  const groupedTasks = showDateGroups ? groupTasksByDate(filteredTasks) : [];
+
+  const handleRetryAllFailed = () => {
+    if (!onRetryTask) return;
+    for (const task of failedTasks) {
+      onRetryTask(task.id);
+    }
+  };
+
+  const footerContent =
+    hasHistory || (failedCount > 0 && onRetryTask) ? (
+      <div className="flex items-center justify-between gap-2.5">
+        {hasHistory ? (
+          <button
+            type="button"
+            onClick={onClearCompleted}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            清除已完成
+          </button>
+        ) : (
+          <span />
+        )}
+
+        {failedCount > 0 && onRetryTask ? (
+          <button
+            type="button"
+            onClick={handleRetryAllFailed}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            全部重试 ({failedCount})
+          </button>
+        ) : null}
+      </div>
+    ) : undefined;
 
   return (
-    <>
-      <DownloadDrawerLifecycle isOpen={isOpen} onClose={onClose} />
-
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              onClick={onClose}
-              className="fixed inset-0 z-[90] bg-surface-overlay backdrop-blur-sm"
-              aria-hidden="true"
-            />
-
-            <motion.div
-              data-download-drawer="true"
-              role="dialog"
-              aria-modal="true"
-              aria-label="下载管理"
-              tabIndex={-1}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 24 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
+    <Panel
+      open={isOpen}
+      onClose={onClose}
+      title="下载中心"
+      subtitle={`进行中 ${activeCount} · 已完成 ${completedOnlyCount} · 失败 ${failedCount}`}
+      icon={<Download className="h-5 w-5" />}
+      closeLabel="关闭下载中心"
+      scrollableBody={false}
+      footer={footerContent}
+    >
+      {/* Pinned segmented tabs & aggregate progress */}
+      <div className="shrink-0 space-y-3 border-b border-border-hairline px-5 py-3.5">
+        <div
+          role="tablist"
+          aria-label="下载任务分类"
+          className="grid grid-cols-3 gap-1 rounded-xl bg-surface-subtle p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "downloading"}
+            onClick={() => setActiveTab("downloading")}
+            className={cn(
+              "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              activeTab === "downloading"
+                ? "bg-surface-card text-text-primary shadow-sm"
+                : "text-text-secondary hover:text-text-primary"
+            )}
+          >
+            进行中
+            <span
               className={cn(
-                "fixed z-[100] flex w-full flex-col gap-4 bg-surface-elevated p-5 text-text-primary shadow-lg outline-none",
-                "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t border-border",
-                "sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:max-w-[400px] sm:rounded-none sm:border-l sm:border-t-0"
+                "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums",
+                activeTab === "downloading"
+                  ? "bg-primary-soft text-primary"
+                  : "bg-surface-hover text-text-muted"
               )}
             >
-              <div
-                className="-mt-1 flex justify-center sm:hidden"
-                aria-hidden="true"
-              >
-                <span className="h-1 w-10 rounded-full bg-border-strong" />
-              </div>
+              {activeCount}
+            </span>
+          </button>
 
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold leading-7 text-text-primary sm:text-2xl">
-                    下载管理
-                  </h2>
-                  <p className="mt-1 text-xs leading-5 text-text-secondary sm:text-sm">
-                    {downloadingCount > 0
-                      ? `${downloadingCount} 个任务进行中`
-                      : "管理您的音乐下载队列与历史记录"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                  aria-label="关闭下载管理"
-                  title="关闭"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="下载列表分类"
-                className="flex rounded-lg bg-surface-subtle p-1"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("downloading")}
-                  aria-pressed={activeTab === "downloading"}
-                  className={cn(
-                    "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                    activeTab === "downloading"
-                      ? "bg-primary text-on-primary shadow-sm"
-                      : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                  )}
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  进行中 ({activeCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("completed")}
-                  aria-pressed={activeTab === "completed"}
-                  className={cn(
-                    "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                    activeTab === "completed"
-                      ? "bg-primary text-on-primary shadow-sm"
-                      : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                  )}
-                >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  历史记录 ({completedCount})
-                </button>
-              </div>
-
-              {tasks.some(isDownloadHistory) && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={onClearCompleted}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary-soft/50 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    清空历史记录
-                  </button>
-                </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "completed"}
+            onClick={() => setActiveTab("completed")}
+            className={cn(
+              "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              activeTab === "completed"
+                ? "bg-surface-card text-text-primary shadow-sm"
+                : "text-text-secondary hover:text-text-primary"
+            )}
+          >
+            历史记录
+            <span
+              className={cn(
+                "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums",
+                activeTab === "completed"
+                  ? "bg-primary-soft text-primary"
+                  : "bg-surface-hover text-text-muted"
               )}
+            >
+              {historyCount}
+            </span>
+          </button>
 
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
-                {filteredTasks.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-subtle text-text-muted">
-                      {activeTab === "downloading" ? (
-                        <Download className="h-7 w-7" aria-hidden="true" />
-                      ) : (
-                        <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-                      )}
-                    </div>
-                    <h3 className="text-base font-semibold text-text-primary">
-                      {activeTab === "downloading"
-                        ? "还没有下载任务"
-                        : "还没有下载记录"}
-                    </h3>
-                    <p className="mt-1.5 max-w-xs text-sm leading-6 text-text-secondary">
-                      {activeTab === "downloading"
-                        ? "在搜索结果中点击下载按钮即可开始下载歌曲。"
-                        : "已完成或失败的下载任务会保留在这里。"}
-                    </p>
-                  </div>
-                ) : (
-                  filteredTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="group rounded-lg border border-border-subtle bg-surface p-4 shadow-sm transition-colors hover:border-border"
-                    >
-                      <div className="mb-2 flex items-start justify-between">
-                        <div className="flex min-w-0 flex-1 items-center gap-3 pr-2">
-                          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary-soft text-primary">
-                            {task.musicItem.cover ? (
-                              <Image
-                                src={task.musicItem.cover}
-                                alt={task.musicItem.title}
-                                fill
-                                className="object-cover"
-                                unoptimized
-                              />
-                            ) : (
-                              <Music className="h-5 w-5" aria-hidden="true" />
-                            )}
-                            <div className="absolute inset-0 flex items-center justify-center bg-surface-overlay text-player-on-backdrop">
-                              {task.status === "completed" && (
-                                <CheckCircle2
-                                  className="h-5 w-5 text-success"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              {(task.status === "browser-ready" ||
-                                task.status === "handed-off") && (
-                                <ExternalLink
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              {task.status === "error" && (
-                                <AlertCircle
-                                  className="h-5 w-5 text-danger"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              {task.status === "downloading" && (
-                                <Loader2
-                                  className="h-5 w-5 animate-spin"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </div>
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="truncate text-sm font-medium leading-5 text-text-primary">
-                              {task.musicItem.title}
-                            </h3>
-                            <p className="mt-0.5 flex items-center justify-between gap-2 text-xs leading-4 text-text-secondary">
-                              <span className="truncate">{task.fileName}</span>
-                              <span className="shrink-0 font-medium text-primary tabular-nums">
-                                {task.status === "downloading"
-                                  ? task.totalBytes
-                                    ? `${Math.round(task.progress)}%`
-                                    : task.receivedBytes
-                                      ? `${(task.receivedBytes / 1048576).toFixed(1)} MB`
-                                      : "连接中"
-                                  : task.status === "pending"
-                                    ? "等待中"
-                                    : ""}
-                              </span>
-                            </p>
-                          </div>
-                        </div>
-                      </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "failed"}
+            onClick={() => setActiveTab("failed")}
+            className={cn(
+              "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              activeTab === "failed"
+                ? "bg-surface-card text-text-primary shadow-sm"
+                : "text-text-secondary hover:text-text-primary"
+            )}
+          >
+            失败
+            <span
+              className={cn(
+                "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums",
+                activeTab === "failed"
+                  ? failedCount > 0
+                    ? "bg-danger-soft text-danger"
+                    : "bg-primary-soft text-primary"
+                  : failedCount > 0
+                    ? "bg-danger-soft/80 text-danger"
+                    : "bg-surface-hover text-text-muted"
+              )}
+            >
+              {failedCount}
+            </span>
+          </button>
+        </div>
 
-                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-hover">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${task.progress}%` }}
-                          transition={{ duration: 0.2 }}
-                          className={cn(
-                            "h-full rounded-full",
-                            task.status === "error"
-                              ? "bg-danger"
-                              : task.status === "completed"
-                                ? "bg-success"
-                                : task.status === "pending"
-                                  ? "bg-primary/45"
-                                  : "bg-primary"
-                          )}
-                        />
-                      </div>
-
-                      {task.notice && (
-                        <p className="mt-2 text-xs leading-5 text-text-secondary">
-                          {task.notice}
-                        </p>
-                      )}
-
-                      {(task.status === "browser-ready" ||
-                        task.status === "handed-off") &&
-                        task.sourceUrl && (
-                          <div className="mt-2.5">
-                            <a
-                              href={task.sourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => onBrowserHandoff(task.id)}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                            >
-                              <ExternalLink
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
-                              {task.delivery === "source-page"
-                                ? "前往源站下载"
-                                : task.status === "handed-off"
-                                  ? "再次打开音频链接"
-                                  : "交给浏览器下载"}
-                            </a>
-                            <p className="mt-1.5 text-xs leading-5 text-text-secondary">
-                              {task.delivery === "source-page"
-                                ? "请在源站选择网盘下载入口，按提示保存；网页无法验证后续保存结果。"
-                                : "若打开播放页面，可使用浏览器菜单另存为；是否能保存取决于源站与浏览器。"}
-                            </p>
-                            {task.delivery !== "source-page" && (
-                              <BrowserDownloadNotice className="mt-2" />
-                            )}
-                          </div>
-                        )}
-
-                      {task.error && (
-                        <p className="mt-2 break-words text-xs leading-5 text-danger">
-                          {task.error}
-                        </p>
-                      )}
-
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium",
-                            task.status === "completed" &&
-                              "bg-success-soft text-success",
-                            (task.status === "browser-ready" ||
-                              task.status === "handed-off" ||
-                              task.status === "downloading") &&
-                              "bg-primary-soft text-primary",
-                            task.status === "error" &&
-                              "bg-danger-soft text-danger",
-                            task.status === "pending" &&
-                              "bg-surface-subtle text-text-secondary"
-                          )}
-                        >
-                          {task.status === "completed" && "已完成"}
-                          {task.status === "browser-ready" && "需要浏览器处理"}
-                          {task.status === "handed-off" && "已交给浏览器处理"}
-                          {task.status === "error" && "失败"}
-                          {task.status === "downloading" && "下载中"}
-                          {task.status === "pending" && "排队中"}
-                        </span>
-
-                        <div className="flex items-center gap-1">
-                          {task.status === "error" && onRetryTask && (
-                            <button
-                              type="button"
-                              onClick={() => onRetryTask(task.id)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                            >
-                              <RotateCcw
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
-                              重试
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => onRemoveTask(task.id)}
-                            aria-label={`删除 ${task.musicItem.title} 的下载记录`}
-                            title="删除记录"
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-danger opacity-100 transition-colors hover:bg-danger-soft focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:opacity-0 sm:group-hover:opacity-100"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
+        {/* Aggregate progress summary when active downloads exist */}
+        {aggregate ? (
+          <div className="rounded-xl border border-border-hairline bg-surface-card/90 px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-text-primary">
+                总进度 · {aggregate.count} 个任务
+              </span>
+              <div className="flex items-center gap-2 tabular-nums">
+                {aggregate.sizeLabel ? (
+                  <span className="text-[11px] text-text-muted">
+                    {aggregate.sizeLabel}
+                  </span>
+                ) : null}
+                <span className="font-semibold text-primary">
+                  {aggregate.percent}%
+                </span>
               </div>
-            </motion.div>
-          </>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="总下载进度"
+              aria-valuenow={aggregate.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-hover"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-200"
+                style={{ width: `${Math.max(3, aggregate.percent)}%` }}
+              />
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Scrollable task list */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        {filteredTasks.length === 0 ? (
+          <div className="flex h-full min-h-[260px] flex-col items-center justify-center px-4 py-10 text-center">
+            <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-border-hairline bg-surface-subtle text-text-muted shadow-sm">
+              {activeTab === "downloading" ? (
+                <Download className="h-7 w-7 text-primary/80" aria-hidden="true" />
+              ) : activeTab === "failed" ? (
+                <CheckCircle2 className="h-7 w-7 text-success/80" aria-hidden="true" />
+              ) : (
+                <Inbox className="h-7 w-7 text-text-muted" aria-hidden="true" />
+              )}
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-border-hairline bg-surface-card text-primary shadow-sm"
+              >
+                {activeTab === "failed" ? (
+                  <Sparkles className="h-3 w-3 text-success" />
+                ) : activeTab === "downloading" ? (
+                  <Sparkles className="h-3 w-3 text-primary" />
+                ) : (
+                  <AlertCircle className="h-3 w-3 text-text-muted" />
+                )}
+              </span>
+            </div>
+
+            <h3 className="text-sm font-semibold text-text-primary">
+              {activeTab === "downloading"
+                ? "暂无进行中的下载"
+                : activeTab === "failed"
+                  ? "没有失败的下载任务"
+                  : "还没有下载历史"}
+            </h3>
+            <p className="mt-1.5 max-w-[260px] text-xs leading-5 text-text-secondary">
+              {activeTab === "downloading"
+                ? "在搜索结果列表或底部播放坞中点击下载按钮，即可开始下载歌曲。"
+                : activeTab === "failed"
+                  ? "当前所有下载任务状态良好，若出现异常可在此快速重试。"
+                  : "已完成、已交给浏览器或失败的下载记录会按日期归档在这里。"}
+            </p>
+          </div>
+        ) : showDateGroups ? (
+          <div className="space-y-5">
+            {groupedTasks.map((group) => (
+              <section key={group.label} aria-label={`${group.label}的下载记录`}>
+                <div className="mb-2.5 flex items-center justify-between px-0.5">
+                  <h3 className="text-xs font-semibold tracking-wide text-text-muted">
+                    {group.label}
+                  </h3>
+                  <span className="text-[11px] text-text-muted tabular-nums">
+                    {group.items.length} 项
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {group.items.map((task) => (
+                    <DownloadTaskCard
+                      key={task.id}
+                      task={task}
+                      onBrowserHandoff={onBrowserHandoff}
+                      onRemoveTask={onRemoveTask}
+                      onRetryTask={onRetryTask}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {filteredTasks.map((task) => (
+              <DownloadTaskCard
+                key={task.id}
+                task={task}
+                onBrowserHandoff={onBrowserHandoff}
+                onRemoveTask={onRemoveTask}
+                onRetryTask={onRetryTask}
+              />
+            ))}
+          </div>
         )}
-      </AnimatePresence>
-    </>
+      </div>
+    </Panel>
   );
 }

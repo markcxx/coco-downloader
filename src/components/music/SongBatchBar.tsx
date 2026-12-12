@@ -3,7 +3,8 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Loader2, Trash2 } from "lucide-react";
+import { Download, Loader2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { SelectMenu } from "../SelectMenu";
 
 const subscribe = () => () => {};
@@ -14,6 +15,7 @@ export function SongBatchBar({
   count,
   busy = 0,
   supported = true,
+  hasPlayerDock = true,
   onDownload,
   onClear,
   quality,
@@ -23,6 +25,7 @@ export function SongBatchBar({
   count: number;
   busy?: number;
   supported?: boolean;
+  hasPlayerDock?: boolean;
   onDownload: () => void;
   onClear: () => void;
   quality?: string;
@@ -69,15 +72,24 @@ export function SongBatchBar({
         <motion.div
           role="region"
           aria-label="批量操作栏"
-          initial={{ y: 80, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 80, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="pointer-events-none fixed bottom-24 left-0 right-0 z-40 flex justify-center px-3"
+          initial={{ y: 36, opacity: 0, scale: 0.97 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 36, opacity: 0, scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.9 }}
+          className={cn(
+            "pointer-events-none fixed inset-x-3 z-40 flex justify-center",
+            hasPlayerDock
+              ? "bottom-[calc(max(12px,env(safe-area-inset-bottom))+80px)] sm:bottom-[108px]"
+              : "bottom-[max(16px,env(safe-area-inset-bottom))]"
+          )}
         >
-          <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-border bg-surface-elevated/95 px-4 py-2.5 text-text-primary shadow-lg backdrop-blur-xl sm:gap-5 sm:rounded-full sm:px-5">
-            <span className="text-sm font-medium">
-              已选择 <span className="font-bold text-primary">{count}</span> 首歌曲
+          <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-border-dock bg-surface-dock px-3.5 py-2 text-text-primary shadow-dock backdrop-blur-2xl sm:gap-4 sm:rounded-full sm:px-4">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary sm:text-sm">
+              <span>已选择</span>
+              <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
+                {count}
+              </span>
+              <span>首</span>
             </span>
 
             {qualityOptions && onQualityChange ? (
@@ -104,16 +116,16 @@ export function SongBatchBar({
                   ? "批量下载所选歌曲"
                   : "当前渠道需逐首下载，可使用客户端进行批量下载"
               }
-              className="flex cursor-pointer items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-55"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-medium text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-55 sm:h-9 sm:px-4 sm:text-sm"
             >
               {busy > 0 ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  <span>剩余 {busy} 首…</span>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span className="tabular-nums">剩余 {busy} 首…</span>
                 </>
               ) : (
                 <>
-                  <Download size={16} aria-hidden="true" />
+                  <Download className="h-4 w-4" aria-hidden="true" />
                   <span>{supported ? "批量下载" : "仅支持逐首下载"}</span>
                 </>
               )}
@@ -122,11 +134,11 @@ export function SongBatchBar({
             <button
               type="button"
               onClick={onClear}
-              className="cursor-pointer rounded-full p-2 text-text-secondary transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="取消选择"
               aria-label="取消选择"
             >
-              <Trash2 size={17} aria-hidden="true" />
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
           </div>
         </motion.div>

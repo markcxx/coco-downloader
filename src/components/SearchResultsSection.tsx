@@ -177,7 +177,7 @@ export function SearchResultsSection({
                 onRemove={onRemoveHistory}
                 onBlur={handleBlur}
                 onKeyDown={handleEscape}
-                className="absolute inset-x-0 top-[calc(100%+8px)] z-40 rounded-xl border border-border bg-surface-elevated p-3 shadow-lg"
+                className="absolute inset-x-0 top-[calc(100%+8px)] z-40 rounded-2xl border border-border-dock bg-surface-panel p-3 shadow-panel backdrop-blur-2xl"
               />
             ) : null}
           </div>

@@ -67,6 +67,7 @@ export default function Home() {
   } = usePlaylist();
   const {
     tasks: downloadTasks, drawerOpen: isDrawerOpen, setDrawerOpen: setIsDrawerOpen,
+    activeCount: activeDownloadCount,
     requestDownload, requestBatch, retryTask, qualityPrompt, batchConfirm,
     batchBusy, markHandedOff, removeTask, clearHistory,
   } = useDownloadManager();
@@ -145,7 +146,13 @@ export default function Home() {
     <main
       className={cn(
         "min-h-[calc(100vh-72px)] bg-background px-4 text-foreground",
-        activeMusic && selectedIds.size > 0 ? "pb-44" : "pb-32"
+        activeMusic && selectedIds.size > 0
+          ? "pb-52"
+          : activeMusic
+            ? "pb-36"
+            : selectedIds.size > 0
+              ? "pb-32"
+              : "pb-20"
       )}
     >
       <Suspense fallback={null}>
@@ -222,6 +229,8 @@ export default function Home() {
         items={playlist}
         onPlay={(item) => void handlePlay(item, playlist)}
         onRemove={removeFromPlaylist}
+        activeMusic={activeMusic}
+        playing={playing}
       />
       <QualitySelectModal
         isOpen={qualityPrompt.open}
@@ -248,38 +257,57 @@ export default function Home() {
         count={selectedIds.size}
         busy={batchBusy}
         supported={batchSupported}
+        hasPlayerDock={Boolean(activeMusic)}
         onDownload={() => void handleBatchDownload()}
         onClear={handleClearSelection}
       />
-      {activeMusic ? (
-        <PlayerBar
-          currentMusic={activeMusic}
-          isPlaying={playing}
-          isResolving={resolvingMusicId === activeMusic.id}
-          onPlayPause={() => {
-            void handlePlay(activeMusic);
-          }}
-          onNext={canNext ? handleNext : undefined}
-          onPrev={canPrev ? handlePrev : undefined}
-          playMode={playMode}
-          onTogglePlayMode={togglePlayMode}
-          currentTime={currentTime}
-          duration={duration}
-          onSeek={handleSeek}
-          volume={volume}
-          onVolumeChange={setVolume}
-          onOpenPlayer={handleOpenPlayerDrawer}
-        />
-      ) : null}
+      <PlayerBar
+        currentMusic={activeMusic}
+        isPlaying={playing}
+        isResolving={Boolean(activeMusic && resolvingMusicId === activeMusic.id)}
+        onPlayPause={() => {
+          if (activeMusic) void handlePlay(activeMusic);
+        }}
+        onNext={canNext ? handleNext : undefined}
+        onPrev={canPrev ? handlePrev : undefined}
+        playMode={playMode}
+        onTogglePlayMode={togglePlayMode}
+        currentTime={currentTime}
+        duration={duration}
+        onSeek={handleSeek}
+        volume={volume}
+        onVolumeChange={setVolume}
+        onOpenPlayer={handleOpenPlayerDrawer}
+        inPlaylist={activeMusic ? inPlaylist(activeMusic) : false}
+        onTogglePlaylist={
+          activeMusic
+            ? () => {
+                if (inPlaylist(activeMusic)) removeFromPlaylist(activeMusic);
+                else addToPlaylist(activeMusic);
+              }
+            : undefined
+        }
+        onDownload={
+          activeMusic
+            ? () => {
+                void requestDownload(activeMusic);
+              }
+            : undefined
+        }
+        activeDownloadCount={activeDownloadCount}
+      />
       <FullscreenPlayerDrawer
         key={activeMusic ? `${activeMusic.provider}:${activeMusic.id}` : "empty"}
         isOpen={playerDrawerOpen}
         music={activeMusic}
         isPlaying={playing}
+        isResolving={Boolean(activeMusic && resolvingMusicId === activeMusic.id)}
         lyrics={lyricLines}
         lyricLoading={lyricLoading}
         currentTime={currentTime}
         duration={duration}
+        volume={volume}
+        onVolumeChange={setVolume}
         onClose={handleClosePlayerDrawer}
         onPlayPause={() => {
           if (activeMusic) void handlePlay(activeMusic);
@@ -289,6 +317,22 @@ export default function Home() {
         playMode={playMode}
         onTogglePlayMode={togglePlayMode}
         onSeek={handleSeek}
+        inPlaylist={activeMusic ? inPlaylist(activeMusic) : false}
+        onTogglePlaylist={
+          activeMusic
+            ? () => {
+                if (inPlaylist(activeMusic)) removeFromPlaylist(activeMusic);
+                else addToPlaylist(activeMusic);
+              }
+            : undefined
+        }
+        onDownload={
+          activeMusic
+            ? () => {
+                void requestDownload(activeMusic);
+              }
+            : undefined
+        }
       />
     </main>
   );
