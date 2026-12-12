@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useId, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Download, Music2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getFocusableElements, handleFocusTrapKeyDown } from "./ui/focus-utils";
 
 type QualityOption = {
   value: string;
@@ -32,95 +34,165 @@ export function QualitySelectModal({
   onClose,
   onConfirm,
 }: QualitySelectModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const frame = requestAnimationFrame(() => {
+      const focusable = getFocusableElements(panelRef.current);
+      (focusable[0] ?? panelRef.current)?.focus();
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      handleFocusTrapKeyDown(event, panelRef.current);
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [isOpen]);
+
   return (
     <AnimatePresence>
       {isOpen ? (
-        <>
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 z-[100] bg-slate-950/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-surface-overlay backdrop-blur-sm"
+            aria-hidden="true"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={descriptionId}
+            tabIndex={-1}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            onClick={(e) => e.stopPropagation()}
-            className="fixed left-1/2 top-1/2 z-[110] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900"
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 400, damping: 34, mass: 0.85 }}
+            onClick={(event) => event.stopPropagation()}
+            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-border-dock bg-surface-panel shadow-panel backdrop-blur-2xl outline-none"
           >
-            <div className="relative overflow-hidden p-6">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(circle_at_top,_rgba(0,95,170,0.16),_transparent_70%)] dark:bg-[radial-gradient(circle_at_top,_rgba(163,201,255,0.20),_transparent_70%)]" />
-
-              <button
-                onClick={onClose}
-                className="absolute right-4 top-4 z-20 cursor-pointer rounded-full p-2 text-slate-400 transition-colors hover:bg-[#005faa]/10 hover:text-[#005faa] dark:hover:bg-white/10 dark:hover:text-[#a3c9ff]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <div className="relative">
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#d3e3ff] text-[#005faa] dark:bg-[#003f6d] dark:text-[#a3c9ff]">
-                  <Music2 className="h-6 w-6" />
+            <div className="flex items-center justify-between gap-3 border-b border-border-hairline px-5 py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft/80 text-primary"
+                >
+                  <Music2 className="h-5 w-5" />
                 </div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{title}</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>
+                <div className="min-w-0">
+                  <h2
+                    id={titleId}
+                    className="truncate text-base font-semibold leading-6 text-text-primary"
+                  >
+                    {title}
+                  </h2>
+                  <p
+                    id={descriptionId}
+                    className="mt-0.5 truncate text-xs leading-4 text-text-muted"
+                  >
+                    {description}
+                  </p>
+                </div>
               </div>
 
-              <div className="relative mt-6 grid gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="关闭音质选择"
+                title="关闭"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <X className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="px-5 py-4">
+              <div
+                role="radiogroup"
+                aria-label="可选音质列表"
+                className="grid gap-2"
+              >
                 {options.map((option) => {
                   const active = option.value === value;
                   return (
                     <button
                       key={option.value}
                       type="button"
+                      role="radio"
+                      aria-checked={active}
                       onClick={() => onChange(option.value)}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all",
+                        "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                         active
-                          ? "border-[#005faa]/30 bg-[#d3e3ff]/45 text-[#005faa] shadow-sm dark:border-[#a3c9ff]/35 dark:bg-[#003f6d]/45 dark:text-[#a3c9ff]"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-[#005faa]/25 hover:bg-[#d3e3ff]/25 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-[#a3c9ff]/35 dark:hover:bg-slate-800/80"
+                          ? "border-primary/45 bg-primary-soft/50 text-primary shadow-sm"
+                          : "border-border-hairline bg-surface-card text-text-primary hover:border-border hover:bg-surface-card-hover"
                       )}
                     >
-                      <div>
-                        <div className="text-sm font-semibold">{option.label}</div>
-                        <div className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-                          {option.quality} / {option.format}
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold leading-5">
+                          {option.label}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wide text-text-muted">
+                          {option.quality} · {option.format}
                         </div>
                       </div>
                       <div
                         className={cn(
-                          "flex h-6 w-6 items-center justify-center rounded-full border",
+                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
                           active
-                            ? "border-[#005faa] bg-[#005faa] text-white dark:border-[#a3c9ff] dark:bg-[#a3c9ff] dark:text-[#001c39]"
-                            : "border-slate-300 text-transparent dark:border-slate-600"
+                            ? "border-primary bg-primary text-on-primary"
+                            : "border-border-strong text-transparent"
                         )}
                       >
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       </div>
                     </button>
                   );
                 })}
               </div>
+            </div>
 
-              <div className="mt-6 flex items-center justify-between gap-3">
-                <div className="text-xs leading-5 text-slate-400 dark:text-slate-500">
-                  实际格式和音质以渠道返回的文件为准；可用音质取决于所选渠道及歌曲。
-                </div>
-                <button
-                  type="button"
-                  onClick={onConfirm}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#005faa] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0078d4]"
-                >
-                  <Download className="h-4 w-4" />
-                  开始下载
-                </button>
-              </div>
+            <div className="flex flex-col gap-3 border-t border-border-hairline px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[11px] leading-4 text-text-muted">
+                实际格式和音质以渠道返回文件为准。
+              </p>
+              <button
+                type="button"
+                onClick={onConfirm}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                开始下载
+              </button>
             </div>
           </motion.div>
-        </>
+        </div>
       ) : null}
     </AnimatePresence>
   );

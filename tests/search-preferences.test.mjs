@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import * as channels from '../src/lib/music-channels.ts';
+import { fetchSearchPage } from '../src/hooks/channel-search.ts';
 
 const source = fs.readFileSync('src/lib/search-preferences.ts', 'utf8');
 function load(localStorage) {
-  const context = { exports: {}, ...(localStorage ? { window: { localStorage } } : {}) };
+  const context = { exports: {}, require: () => channels, ...(localStorage ? { window: { localStorage } } : {}) };
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
   return context.exports;
 }
@@ -56,7 +58,7 @@ test('storage failure, access denial and SSR cannot interrupt the page', () => {
   assert.doesNotThrow(() => h.saveSearchProvider('qq'));
   const denied = {};
   Object.defineProperty(denied, 'localStorage', { get() { throw Error('SecurityError'); } });
-  const context = { exports: {}, window: denied };
+  const context = { exports: {}, require: () => channels, window: denied };
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, context);
   assert.equal(context.exports.readPlaylist().length, 0);
   assert.doesNotThrow(() => context.exports.saveSearchProvider('qq'));
@@ -65,18 +67,21 @@ test('storage failure, access denial and SSR cannot interrupt the page', () => {
   assert.doesNotThrow(() => server.savePreference('test', []));
 });
 
-test('search request includes the selected channel', async () => {
-  const page = fs.readFileSync('src/app/page.tsx', 'utf8');
-  const ast = ts.createSourceFile('page.tsx', page, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  let declaration;
-  function visit(node) {
-    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'fetchSearchPage') declaration = node.getText(ast);
-    ts.forEachChild(node, visit);
-  }
-  visit(ast);
+test('search request includes the selected channel and raw pagination offset', async t => {
   let requested;
-  const context = { URLSearchParams, query: 'test', provider: 'qq', fetchJson: async url => { requested = url; return { items: [] }; } };
-  vm.runInNewContext(ts.transpileModule(`const ${declaration};globalThis.search = fetchSearchPage;`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, context);
-  await context.search(0);
-  assert.equal(new URL(requested, 'https://local').searchParams.get('provider'), 'qq');
+  t.mock.method(globalThis, 'fetch', async url => {
+    requested = new URL(url, 'https://local');
+    return Response.json({ items: [] });
+  });
+  await fetchSearchPage('  test ', 'qq', 20);
+  assert.equal(requested.searchParams.get('provider'), 'qq');
+  assert.equal(requested.searchParams.get('limit'), '20');
+  assert.equal(requested.searchParams.get('offset'), '20');
+  assert.equal(requested.searchParams.get('q'), 'test');
+});
+
+test('a saved offline channel falls back even when included in the allowed IDs', () => {
+  const prefs = load(store({ 'coco-search-provider': 'gdstudio-netease' }));
+  assert.equal(prefs.readSearchProvider(), channels.DEFAULT_CHANNEL_ID);
+  assert.equal(prefs.readSearchProvider(['gdstudio-netease', 'qq', 'at38-qq']), 'at38-qq');
 });

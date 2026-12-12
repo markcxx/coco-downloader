@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { parseLyricLines } from '@/lib/lyrics/kuwo';
 import { validateAudioLink } from '@/lib/providers/audio-link';
 import { MusicItem, MusicProvider, PlayInfo } from '@/types/music';
 
@@ -42,6 +43,7 @@ interface SearchResponseItem {
 }
 
 interface DetailResponse {
+  lrc?: string;
   code: number;
   data: {
     lrc: string;
@@ -49,6 +51,15 @@ interface DetailResponse {
     processing_time: string;
   };
   msg: string;
+}
+
+async function fetchDetail(base: string, id: string) {
+  const { data } = await axios.get<DetailResponse>(`${base}/api/kw.php`, {
+    headers: HEADERS,
+    params: { rid: id, type: 'json', level: 'exhigh', lrc: 'true' },
+    timeout: 15000,
+  });
+  return data;
 }
 
 export class QQMp3Provider implements MusicProvider {
@@ -87,16 +98,28 @@ export class QQMp3Provider implements MusicProvider {
     throw lastError || new Error('QQMP3 搜索服务暂不可用');
   }
 
+  async getLyric(id: string) {
+    let lastError: unknown;
+    for (const base of API_BASE_URLS) {
+      try {
+        const detail = await fetchDetail(base, id);
+        if (detail.code !== 200) throw new Error(detail.msg || '歌词请求失败');
+        const lrc = [detail.data?.lrc, detail.lrc].find(value =>
+          typeof value === 'string' && value.trim() && value.trim() !== '歌词获取失败')?.trim() || '';
+        return { songid: id, provider: this.name, lrc, lines: parseLyricLines(lrc) };
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('歌词请求失败');
+  }
+
   async getPlayInfo(id: string, extra?: unknown): Promise<PlayInfo> {
     void extra;
     let lastError: unknown;
     for (const baseUrl of API_BASE_URLS) {
       try {
-        const { data } = await axios.get<DetailResponse>(`${baseUrl}/api/kw.php`, {
-          headers: HEADERS,
-          params: { rid: id, type: 'json', level: 'exhigh', lrc: 'true' },
-          timeout: 15000,
-        });
+        const data = await fetchDetail(baseUrl, id);
         if (data.code === 200 && data.data?.url) {
           const verified = await validateAudioLink(data.data.url);
           return {

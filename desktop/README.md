@@ -26,7 +26,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-lock.txt
 
 ## 搜索与下载
 
-搜索框采用 QFluentWidgets 的 `DropDownPushButton`、`RoundMenu` 和子菜单选择平台与渠道，保存稳定渠道 ID。两端渠道目录一致，默认使用 GD音乐台。搜索通过所选渠道适配器执行，保留原生歌曲 ID；部分原有适配器内部仍使用平台搜索接口。分页能力由渠道目录声明。
+搜索框采用 QFluentWidgets 的 `DropDownPushButton`、`RoundMenu` 和子菜单选择平台与渠道，保存稳定渠道 ID。两端渠道目录一致。离线渠道在菜单中标记并停用，本次核验后的默认渠道为网易云音乐的 Meting。搜索通过所选渠道适配器执行，保留原生歌曲 ID；部分原有适配器内部仍使用平台搜索接口。分页能力由渠道目录声明。
 
 搜索结果继续使用原有的自定义 `QListWidget`、`SongRow` 和样式表，保留字体、悬浮操作、选中效果、行内下载按钮和动画。列表支持多选与加载更多。
 

@@ -1,16 +1,21 @@
-'use client';
+"use client";
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ListMusic, Play, Trash2, Music } from 'lucide-react';
-import type { MusicItem } from '@/types/music';
-import Image from 'next/image';
+import Image from "next/image";
+import { Disc3, Pause, Play, Trash2 } from "lucide-react";
+import { getMusicChannel } from "@/lib/music-channels";
+import { cn } from "@/lib/utils";
+import type { MusicItem } from "@/types/music";
+import { Panel } from "./ui/Panel";
 
-interface PlaylistDrawerProps {
+export interface PlaylistDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: MusicItem[];
+  onPlayQueue: (songs: MusicItem[]) => void;
   onPlay: (item: MusicItem) => void;
   onRemove: (item: MusicItem) => void;
+  activeMusic?: MusicItem | null;
+  playing?: boolean;
 }
 
 export function PlaylistDrawer({
@@ -18,99 +23,173 @@ export function PlaylistDrawer({
   onClose,
   items,
   onPlay,
+  onPlayQueue,
   onRemove,
+  activeMusic = null,
+  playing = false,
 }: PlaylistDrawerProps) {
+  const firstPlayable = items.find(
+    (item) => getMusicChannel(item.provider)?.preview !== false
+  );
+
+  const headerAction =
+    items.length > 0 ? (
+      <button
+        type="button"
+        disabled={!firstPlayable}
+        onClick={() => onPlayQueue(items)}
+        aria-label="播放歌单全部歌曲"
+        className="cursor-pointer rounded-md px-1 py-0.5 text-[13px] font-medium text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        播放全部
+      </button>
+    ) : undefined;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-[60] bg-[#1b1b1c]/20 backdrop-blur-sm"
-          />
+    <Panel
+      open={isOpen}
+      onClose={onClose}
+      title="我的歌单"
+      meta={items.length > 0 ? `${items.length} 首` : undefined}
+      headerAction={headerAction}
+      closeLabel="关闭歌单"
+    >
+      {items.length === 0 ? (
+        <div className="flex h-full min-h-[240px] items-center justify-center text-center">
+          <p className="text-[13px] text-text-muted">歌单还是空的</p>
+        </div>
+      ) : (
+        <div className="space-y-1" role="list" aria-label="歌单歌曲列表">
+          {items.map((item) => {
+            const isActive =
+              activeMusic?.id === item.id &&
+              activeMusic?.provider === item.provider;
+            const previewDisabled =
+              getMusicChannel(item.provider)?.preview === false;
 
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed bottom-0 right-0 top-0 z-[70] flex w-full max-w-[380px] flex-col gap-4 border-l border-white/10 bg-[#eae7e7]/95 p-4 shadow-[0_0_40px_rgba(0,0,0,0.35)] backdrop-blur-xl dark:bg-[#242526]/95"
-          >
-            <div className="mt-4 flex items-start justify-between">
-              <div>
-                <h2 className="text-[28px] font-bold leading-9 text-[#1b1b1c] dark:text-[#f3f0ef]">我的歌单</h2>
-                <p className="mt-1 text-sm leading-5 text-[#404752] dark:text-[#c6c6c7]">
-                  {items.length > 0 ? `${items.length} 首歌` : '还没有添加歌曲'}
-                </p>
-              </div>
-              <button
-                onClick={onClose}
-                className="cursor-pointer rounded-full p-2 text-[#404752] transition-colors hover:bg-[#e5e2e1] dark:text-[#c6c6c7] dark:hover:bg-white/10"
-                aria-label="关闭歌单"
+            return (
+              <div
+                key={JSON.stringify([item.provider, item.id])}
+                role="listitem"
+                className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-subtle"
               >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+                {/* 40px cover with 4px radius */}
+                <button
+                  type="button"
+                  disabled={previewDisabled}
+                  onClick={() => onPlay(item)}
+                  aria-label={
+                    previewDisabled
+                      ? `${item.title} 暂不支持试听`
+                      : isActive && playing
+                        ? `暂停 ${item.title}`
+                        : `播放 ${item.title}`
+                  }
+                  className="relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-[4px] bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-default"
+                >
+                  {item.cover ? (
+                    <Image
+                      src={item.cover}
+                      alt={item.title}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-text-muted">
+                      <Disc3 className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  )}
+                </button>
 
-            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
-              {items.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-4 text-[#404752] dark:text-[#c6c6c7]">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white dark:bg-white/10">
-                    <ListMusic className="h-8 w-8 text-[#717783] dark:text-[#c6c6c7]" />
-                  </div>
-                  <p>歌单是空的</p>
-                  <p className="text-xs">在搜索结果中点击 ♡ 添加歌曲</p>
-                </div>
-              ) : (
-                items.map((item) => (
-                  <motion.div
-                    key={JSON.stringify([item.provider, item.id])}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="group flex items-center gap-3 rounded-xl border border-black/5 bg-white p-3 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-all hover:-translate-y-[1px] dark:border-white/10 dark:bg-[#303030]"
-                  >
-                    <div
-                      onClick={() => onPlay(item)}
-                      className="relative h-11 w-11 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg bg-[#f0eded] dark:bg-[#303030]"
-                    >
-                      {item.cover ? (
-                        <Image src={item.cover} alt={item.title} fill className="object-cover" unoptimized />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[#404752]">
-                          <Music className="w-5 h-5" />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Play className="h-5 w-5 fill-current text-white" />
-                      </div>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-sm font-medium leading-5 text-[#1b1b1c] dark:text-[#f3f0ef]">
-                        {item.title}
-                      </h3>
-                      <p className="truncate text-xs text-[#404752] dark:text-[#c6c6c7]">
-                        {item.artist}
-                      </p>
-                    </div>
-
+                {/* Title, artist & active equalizer */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
                     <button
-                      onClick={(e) => { e.stopPropagation(); onRemove(item); }}
-                      className="cursor-pointer rounded-full p-1.5 text-[#ba1a1a] opacity-0 transition-all hover:bg-[#ffdad6]/50 group-hover:opacity-100"
-                      title="从歌单移除"
+                      type="button"
+                      disabled={previewDisabled}
+                      onClick={() => onPlay(item)}
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-default"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      {isActive ? (
+                        <span
+                          className="coco-eq shrink-0"
+                          data-playing={playing ? "true" : "false"}
+                          aria-label={playing ? "正在播放" : "已暂停"}
+                        >
+                          <span className="coco-eq-bar" />
+                          <span className="coco-eq-bar" />
+                          <span className="coco-eq-bar" />
+                        </span>
+                      ) : null}
+                      <span
+                        title={item.title}
+                        className={cn(
+                          "truncate text-[14px] font-medium leading-5",
+                          isActive ? "text-primary" : "text-text-primary"
+                        )}
+                      >
+                        {item.title}
+                      </span>
                     </button>
-                  </motion.div>
-                ))
-              )}
-            </div>
-          </motion.div>
-        </>
+
+                    {item.duration ? (
+                      <span className="shrink-0 text-[12px] leading-4 text-text-muted tabular-nums">
+                        {item.duration}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-0.5 flex items-center justify-between gap-2">
+                    <p
+                      title={item.artist || "未知歌手"}
+                      className="min-w-0 flex-1 truncate text-[13px] leading-[18px] text-text-muted"
+                    >
+                      {item.artist || "未知歌手"}
+                    </p>
+
+                    <div className="coco-row-actions flex shrink-0 items-center gap-1 transition-opacity duration-150">
+                      {!previewDisabled ? (
+                        <button
+                          type="button"
+                          onClick={() => onPlay(item)}
+                          aria-label={
+                            isActive && playing
+                              ? `暂停 ${item.title}`
+                              : `播放 ${item.title}`
+                          }
+                          title={isActive && playing ? "暂停" : "播放"}
+                          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                          {isActive && playing ? (
+                            <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                          ) : (
+                            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                          )}
+                        </button>
+                      ) : null}
+
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onRemove(item);
+                        }}
+                        aria-label={`从歌单移除 ${item.title}`}
+                        title="从歌单移除"
+                        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
-    </AnimatePresence>
+    </Panel>
   );
 }

@@ -6,7 +6,7 @@ from PyQt5.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QActionGroup
 from qfluentwidgets import (Action, CaptionLabel, DropDownPushButton,
                            IndeterminateProgressBar, RoundMenu, SearchLineEdit,
                            SimpleCardWidget, setFont)
-from app.services.channels import MUSIC_PLATFORMS, get_channel, get_platform
+from app.services.channels import DEFAULT_CHANNEL_ID, MUSIC_PLATFORMS, get_channel, get_platform
 from app.common.config import cfg
 
 
@@ -17,7 +17,7 @@ class ChannelMenuButton(DropDownPushButton):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._provider_id = "gdstudio-netease"
+        self._provider_id = DEFAULT_CHANNEL_ID
         self._actions = {}
         menu = RoundMenu(parent=self)
         self._action_group = QActionGroup(self)
@@ -26,6 +26,7 @@ class ChannelMenuButton(DropDownPushButton):
             submenu = RoundMenu(platform.name, self)
             if not platform.channels:
                 action = Action("暂无可用渠道", submenu)
+                action.setToolTip(platform.unavailable_reason)
                 action.setEnabled(False)
                 submenu.addAction(action)
             for channel in platform.channels:
@@ -34,7 +35,13 @@ class ChannelMenuButton(DropDownPushButton):
                 action.setCheckable(True)
                 action.setChecked(provider_id == self._provider_id)
                 self._action_group.addAction(action)
-                if channel.delivery == "source-page":
+                if channel.availability == "offline":
+                    action.setText(f"{channel.name}（离线）")
+                    action.setEnabled(False)
+                    action.setToolTip(channel.offline_reason)
+                elif channel.availability == "unstable":
+                    action.setToolTip(f"不稳定：{channel.availability_note}")
+                elif channel.delivery == "source-page":
                     action.setToolTip("前往源站使用网盘保存，不支持自动批量下载")
                 else:
                     action.setToolTip("下载以歌曲实际可用音质为准")
@@ -49,12 +56,13 @@ class ChannelMenuButton(DropDownPushButton):
         return self._provider_id
 
     def setCurrentData(self, provider_id):
-        get_channel(provider_id)
+        if get_channel(provider_id).availability == "offline":
+            provider_id = DEFAULT_CHANNEL_ID
         self._provider_id = provider_id
         self._actions[provider_id].setChecked(True)
         channel, platform = get_channel(provider_id), get_platform(provider_id)
         self.setText(f"{platform.name} / {channel.name}")
-        self.setToolTip(self.text())
+        self.setToolTip(self._actions[provider_id].toolTip() if channel.availability == "unstable" else self.text())
 
     def _select_channel(self, provider_id):
         if provider_id == self._provider_id:
@@ -161,6 +169,8 @@ class SearchCard(SimpleCardWidget):
     def _on_platform_changed(self, platform: str) -> None:
         provider_id = self.platformComboBox.currentData()
         hints = {
+            "audius": "仅显示作者已开放免费下载的曲目。此接口不提供歌词。",
+            "commons": "下载共享资源音频原件，请遵循文件页的许可。此接口不提供歌词。",
             "livepoo": "力音当前提供网盘入口，需前往源站保存；不支持试听或批量下载。",
             "gequhai": "搜索歌曲海曲库，客户端支持直接下载和批量下载。",
         }

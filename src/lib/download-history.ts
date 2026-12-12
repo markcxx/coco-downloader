@@ -6,8 +6,12 @@ export function isActiveDownload(task: DownloadTask) {
   return task.status === 'pending' || task.status === 'downloading' || task.status === 'browser-ready';
 }
 
+export function isClearableTask(task: DownloadTask) {
+  return task.status === 'completed' || task.status === 'handed-off';
+}
+
 export function isDownloadHistory(task: DownloadTask) {
-  return task.status === 'completed' || task.status === 'error' || task.status === 'handed-off';
+  return isClearableTask(task) || task.status === 'error';
 }
 
 function isSavedTask(value: unknown): value is DownloadTask {

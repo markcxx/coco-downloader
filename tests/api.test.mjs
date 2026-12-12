@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import * as channels from '../src/lib/music-channels.ts';
 
 // Compile the real route handler with deterministic network adapters.
-function loadRoute(name, dependencies) {
+function loadRoute(name, dependencies, env = {}) {
   const code = ts.transpileModule(fs.readFileSync(`src/app/api/${name}/route.ts`, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const context = { exports: {}, URL, console: { error() {} }, require(id) {
+  const context = { exports: {}, URL, process: { env }, console: { error() {} }, require(id) {
     if (id === 'next/server') return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } };
     if (id in dependencies) return dependencies[id];
+    if (id === '@/lib/music-channels') return channels;
     throw new Error(`Unexpected dependency: ${id}`);
   }};
   vm.runInNewContext(code, context);
@@ -69,7 +71,7 @@ function lyricRoute(primary, embedded) {
   class Lyrics { async getLyric(id) { return primary(id); } }
   return loadRoute('lyric', {
     '@/lib/providers': { getProvider() { return { getLyric: embedded }; } },
-    '@/lib/music-channels': { getMusicPlatform: () => ({ id: 'netease' }) },
+    '@/lib/music-channels': { getMusicChannel: channels.getMusicChannel, getMusicPlatform: () => ({ id: 'netease' }) },
     '@/lib/lyrics/netease': { NeteaseLyrics: Lyrics }, '@/lib/lyrics/qq': {},
     '@/lib/lyrics/kugou': {}, '@/lib/lyrics/kuwo': {},
   });
@@ -129,4 +131,65 @@ test('shuffle keeps current track first and visits each other track exactly once
   assert.equal(adjacentIndex(order, 3, -1), -1);
   assert.equal(adjacentIndex(order, 3, 1), order[1]);
   assert.equal(adjacentIndex(order, order.at(-1), 1), -1);
+});
+
+test('offline and unknown search channels return a Chinese client error before provider access', async () => {
+  let calls = 0;
+  const handler = loadRoute('search', {
+    '@/lib/providers': { getProvider() { calls++; throw Error('unexpected'); } },
+    '@/lib/api-error': errors,
+  });
+  for (const id of ['gdstudio-netease', 'missing']) {
+    const result = await handler(request('q=test&provider=' + id));
+    assert.ok(result.status >= 400 && result.status < 500);
+    assert.match(result.body.error, /渠道/);
+  }
+  assert.equal(calls, 0);
+});
+
+test('implicit searches use the registry default', async () => {
+  let selected;
+  const handler = loadRoute('search', {
+    '@/lib/providers': { getProvider(name) { selected = name; return { search: async () => [] }; } },
+    '@/lib/api-error': errors,
+  });
+  assert.equal((await handler(request('q=test'))).status, 200);
+  assert.equal(selected, channels.DEFAULT_CHANNEL_ID);
+});
+
+test('only a server opt-in allows probing a registered offline channel', async () => {
+  const previous = process.env.COCO_PROBE_ALLOW_OFFLINE;
+  const selected = [];
+  const handler = loadRoute('search', {
+    '@/lib/providers': { getProvider(name) { selected.push(name); return { search: async () => [] }; } },
+    '@/lib/api-error': errors,
+  }, process.env);
+  const offline = request('q=test&provider=gdstudio-netease&include-offline=1');
+  try {
+    delete process.env.COCO_PROBE_ALLOW_OFFLINE;
+    assert.equal((await handler(offline)).status, 422);
+    process.env.COCO_PROBE_ALLOW_OFFLINE = '0';
+    assert.equal((await handler(offline)).status, 422);
+    process.env.COCO_PROBE_ALLOW_OFFLINE = '1';
+    assert.equal((await handler(offline)).status, 200);
+    assert.equal((await handler(request('q=test&provider=missing'))).status, 422);
+    assert.deepEqual(selected, ['gdstudio-netease']);
+  } finally {
+    if (previous === undefined) delete process.env.COCO_PROBE_ALLOW_OFFLINE;
+    else process.env.COCO_PROBE_ALLOW_OFFLINE = previous;
+  }
+});
+
+test('catalogs without a lyric endpoint return an explicit empty lyric response', async () => {
+  const handler = loadRoute('lyric', {
+    '@/lib/providers': {}, '@/lib/lyrics/netease': {}, '@/lib/lyrics/qq': {}, '@/lib/lyrics/kugou': {}, '@/lib/lyrics/kuwo': {},
+  });
+  for (const channel of ['audius', 'commons']) {
+    const { body, status } = await handler(request('id=1&provider=' + channel));
+    assert.equal(status, 200);
+    assert.equal(body.provider, channel);
+    assert.equal(body.supported, false);
+    assert.equal(body.lines.length, 0);
+    assert.equal(body.lrc, '');
+  }
 });

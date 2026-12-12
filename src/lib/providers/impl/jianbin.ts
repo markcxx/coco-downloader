@@ -179,6 +179,7 @@ export class JianbinProvider implements MusicProvider {
           finalUrl = await resolveFinalUrl(url, cookie);
           break;
         } catch (error) {
+          if (axios.isAxiosError(error) && error.response?.status === 429) throw error;
           lastError = error;
         }
       }

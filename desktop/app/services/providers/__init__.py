@@ -4,6 +4,8 @@ from .kugou import KugouProvider
 from .bodian import BodianProvider
 # coding: utf-8
 from .base import MusicProvider
+from .commons import CommonsProvider
+from .audius import AudiusProvider
 from .at38 import At38Provider
 from .gequhai import GequhaiProvider
 from .gequke import GequkeProvider
@@ -11,9 +13,11 @@ from .gdstudio import GDStudioProvider
 from .jianbin import JianbinProvider
 from .livepoo import LivepooProvider
 from .qqmp3 import QQMp3Provider
-from app.services.channels import MUSIC_PLATFORMS
+from app.services.channels import DEFAULT_CHANNEL_ID, MUSIC_PLATFORMS
 
 PROVIDERS: dict[str, MusicProvider] = {
+    "commons": CommonsProvider(),
+    "audius": AudiusProvider(),
     "netease": NeteaseOfficialProvider(),
     "qq": QQProvider(),
     "kugou": KugouProvider(),
@@ -47,14 +51,14 @@ LEGACY_PROVIDER_NAMES = {
 }
 
 
-def canonical_provider_id(name: str = "gdstudio-netease") -> str:
+def canonical_provider_id(name: str = DEFAULT_CHANNEL_ID) -> str:
     provider_key = PROVIDER_DISPLAY_NAMES.get(name, LEGACY_PROVIDER_NAMES.get(name, name))
     if provider_key not in PROVIDERS:
         raise ValueError(f"不支持的音源：{name}")
     return provider_key
 
 
-def get_provider(name: str = "gdstudio-netease") -> MusicProvider:
+def get_provider(name: str = DEFAULT_CHANNEL_ID) -> MusicProvider:
     return PROVIDERS[canonical_provider_id(name)]
 
 

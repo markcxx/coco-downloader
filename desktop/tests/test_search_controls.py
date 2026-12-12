@@ -6,6 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PyQt5.QtCore import QEvent
 from PyQt5.QtWidgets import QApplication, QListWidget
 from qfluentwidgets import DropDownPushButton, RoundMenu
+from app.models.music import SearchPage
+from app.services.providers import get_provider
 from app.common.config import cfg
 from app.components.search_card import SearchCard
 from app.components.song_list_widget import SongListWidget, SongInfo, SongRow
@@ -19,7 +21,7 @@ class SearchControlTests(unittest.TestCase):
         card = SearchCard()
         self.assertIsInstance(card.platformComboBox, DropDownPushButton)
         self.assertIsInstance(card.platformComboBox.menu(), RoundMenu)
-        self.assertEqual(len(card.platformComboBox._actions), 15)
+        self.assertEqual(len(card.platformComboBox._actions), 17)
         self.assertFalse(hasattr(card, "sourceComboBox"))
         self.assertFalse(hasattr(cfg, "searchSource"))
         card.deleteLater()
@@ -70,12 +72,55 @@ class SearchControlTests(unittest.TestCase):
         self.assertEqual(listing.count(), 2)
         listing.deleteLater()
 
-    @patch("app.view.home_interface.search_music")
+    @patch("app.view.home_interface.search_music_page")
     def test_worker_only_searches_channel(self, search):
-        search.return_value = []
+        search.return_value = SearchPage([])
         thread = MusicSearchThread("test", "at38-qq", 7, 20, 20)
         thread.run()
-        search.assert_called_once_with("test", "at38-qq", limit=20, offset=20)
+        search.assert_called_once_with("at38-qq", "test", 20, 20, None)
+
+    def test_commons_load_more_uses_continuation_after_filtering(self):
+        def file(index, ext):
+            name = f"Track{index}.{ext}"
+            return {"title": f"File:{name}", "videoinfo": [{
+                "mime": "audio/ogg", "url": f"https://upload.wikimedia.org/wikipedia/commons/a/ab/{name}",
+            }]}
+
+        home = HomeInterface()
+        self.addCleanup(home.deleteLater)
+        first = [file(i, "ogg") for i in range(19)] + [file(19, "mid")]
+        responses = [
+            {"continue": {"gsroffset": 40, "continue": "gsroffset||"}, "query": {"pages": first}},
+            {"query": {"pages": [file(40, "ogg")]}},
+        ]
+        with patch.object(get_provider("commons")._http, "get_json", side_effect=responses) as fetch, \
+                patch.object(MusicSearchThread, "start", MusicSearchThread.run), \
+                patch("app.view.home_interface.retain_thread"):
+            home._on_search("track", "commons")
+            self.assertEqual(len(home.currentItems), 19)
+            home.songListWidget._load_more_button.click()
+            self.assertEqual(fetch.call_args.kwargs["params"]["gsroffset"], 40)
+            self.assertEqual(fetch.call_args.kwargs["params"]["continue"], "gsroffset||")
+            self.assertEqual(len(home.currentItems), 20)
+            self.assertEqual(home.currentItems[-1].title, "Track40.ogg")
+            self.assertIsNone(home.songListWidget._load_more_button)
+
+    def test_commons_shows_empty_state_after_two_filtered_pages(self):
+        home = HomeInterface()
+        self.addCleanup(home.deleteLater)
+        home.show()
+        first = SearchPage([], next_offset=20, continuation="gsroffset||")
+        home._on_search_finished("track", "commons", home.searchRequestId, 0, first)
+        APP.processEvents()
+        self.assertTrue(home.songListWidget._load_more_button.isVisible())
+        self.assertFalse(home.placeholderWidget.isVisible())
+
+        home._on_search_finished("track", "commons", home.searchRequestId, 20, SearchPage([]))
+        self.assertIsNone(home.songListWidget._load_more_button)
+        self.assertTrue(home.placeholderWidget.titleLabel.isVisible())
+        self.assertEqual(home.placeholderWidget.titleLabel.text(), home.tr("没有找到结果"))
+        self.assertFalse(home.songListWidget.isVisible())
+        self.assertFalse(home.resultTitleLabel.isVisible())
 
     def test_home_constructs_without_player(self):
         home = HomeInterface()

@@ -56,6 +56,7 @@ function parseTitle(text: string) {
 
 function parseSearchHtml(html: string): LivepooItem[] {
   const $ = cheerio.load(html);
+  if (!$('ul.tuij_song').length) throw new Error('力音搜索页面结构已变更，暂时无法获取歌曲');
   const items: LivepooItem[] = [];
   $('ul.tuij_song li.song_item2 a[href]').each((_, el) => {
     const href = $(el).attr('href') || '';

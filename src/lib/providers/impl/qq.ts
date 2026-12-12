@@ -138,6 +138,7 @@ export class QQProvider implements MusicProvider {
         throw new Error(data?.message || 'QQ official search failed');
       }
       const searchResult = data?.[SEARCH_REQUEST_KEY];
+      if (searchResult?.code === 2001) throw new Error('QQ 音乐搜索要求登录，请稍后重试或切换渠道');
       if (searchResult?.code !== 0) {
         throw new Error('QQ mobile search request failed');
       }
@@ -212,6 +213,7 @@ export class QQProvider implements MusicProvider {
         params: { mid: id, quality },
         timeout: 15000,
       });
+      if (data?.code === 110001) throw new Error('VKeys 解析账户受限，此歌曲暂时无法获取音频');
       if (data?.code !== 0 && data?.code !== 200) {
         continue;
       }
@@ -230,7 +232,7 @@ export class QQProvider implements MusicProvider {
         }
       }
     }
-    throw new Error('Failed to get play url');
+    throw new Error('VKeys 未提供可用的音频地址，请尝试其他歌曲或渠道');
   }
 
 }

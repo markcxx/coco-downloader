@@ -5,8 +5,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ErrorNotifications } from "@/components/ErrorNotifications";
 
 export const metadata: Metadata = {
-  title: "COCO音乐下载站",
-  description: "简约纯净的音乐下载工具",
+  title: "CoCo Downloader · 音乐搜索与下载",
+  description: "简约纯净的音乐搜索与下载工具",
   icons: {
     icon: "/logo.svg",
   },
@@ -21,14 +21,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      <body className="antialiased bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+      <body className="min-h-screen bg-background text-foreground antialiased transition-colors duration-300">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <div className="sticky top-0 z-[60] w-full flex flex-col">
+          <div className="sticky top-0 z-[60] flex w-full flex-col">
             <Navbar />
           </div>
           <div className="min-h-screen">{children}</div>

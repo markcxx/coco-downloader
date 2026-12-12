@@ -1,30 +1,56 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type TouchEvent,
+} from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
-import { ConfigProvider, Slider } from "antd";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ChevronDown,
+  Disc3,
+  Loader2,
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MusicItem } from "@/types/music";
+import type { MusicItem } from "@/types/music";
+import { handleFocusTrapKeyDown } from "./ui/focus-utils";
 
 type LyricLine = {
   time: number;
   text: string;
 };
 
-interface FullscreenPlayerDrawerProps {
+export interface FullscreenPlayerDrawerProps {
   isOpen: boolean;
   music: MusicItem | null;
   isPlaying: boolean;
+  isResolving?: boolean;
   lyrics: LyricLine[];
   lyricLoading?: boolean;
   currentTime: number;
   duration: number;
+  volume?: number;
+  onVolumeChange?: (volume: number) => void;
   onClose: () => void;
   onPlayPause: () => void;
   onPrev?: () => void;
   onNext?: () => void;
+  playMode?: "order" | "shuffle" | "single";
+  onTogglePlayMode?: () => void;
   onSeek: (time: number) => void;
 }
 
@@ -39,20 +65,43 @@ export function FullscreenPlayerDrawer({
   isOpen,
   music,
   isPlaying,
+  isResolving = false,
   lyrics,
   lyricLoading = false,
   currentTime,
   duration,
+  volume = 1,
+  onVolumeChange,
   onClose,
   onPlayPause,
   onPrev,
   onNext,
+  playMode = "order",
+  onTogglePlayMode,
   onSeek,
 }: FullscreenPlayerDrawerProps) {
   const [mobilePanel, setMobilePanel] = useState<"cover" | "lyrics">("cover");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  const lastVolumeRef = useRef(volume > 0 ? volume : 0.8);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (volume > 0) {
+      lastVolumeRef.current = volume;
+    }
+  }, [volume]);
+
+  const trackKey = music ? `${music.provider}:${music.id}` : null;
 
   const activeIndex = useMemo(() => {
-    if (lyrics.length === 0) return -1;
+    if (lyricLoading || lyrics.length === 0) return -1;
     let index = 0;
     for (let i = 0; i < lyrics.length; i += 1) {
       if (lyrics[i].time <= currentTime + 0.2) {
@@ -62,204 +111,426 @@ export function FullscreenPlayerDrawer({
       }
     }
     return index;
-  }, [currentTime, lyrics]);
+  }, [currentTime, lyricLoading, lyrics]);
 
-  const activeLineRef = useRef<HTMLDivElement | null>(null);
+  const activeLineRef = useRef<HTMLButtonElement | null>(null);
   const lyricScrollRef = useRef<HTMLDivElement | null>(null);
+  const prevTrackKeyRef = useRef<string | null>(trackKey);
+
+  useEffect(() => {
+    touchStartRef.current = null;
+    const scroller = lyricScrollRef.current;
+    if (scroller) {
+      scroller.scrollTop = 0;
+    }
+  }, [trackKey]);
 
   useEffect(() => {
     if (!isOpen) return;
     const scroller = lyricScrollRef.current;
+    if (!scroller) return;
+
+    const trackChanged = prevTrackKeyRef.current !== trackKey;
+    prevTrackKeyRef.current = trackKey;
+
+    if (activeIndex < 0 || lyrics.length === 0) {
+      scroller.scrollTop = 0;
+      return;
+    }
+
     const activeLine = activeLineRef.current;
-    if (!scroller || !activeLine) return;
+    if (!activeLine) return;
 
-    const targetTop = activeLine.offsetTop - scroller.clientHeight / 2 + activeLine.clientHeight / 2;
-    scroller.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-  }, [activeIndex, isOpen, mobilePanel]);
+    const reducedMotion =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : false;
+    const targetTop = Math.max(
+      0,
+      activeLine.offsetTop +
+        activeLine.offsetHeight / 2 -
+        scroller.clientHeight / 2
+    );
+    const shouldAnimate = !trackChanged && !reducedMotion;
 
+    if (shouldAnimate && typeof scroller.scrollTo === "function") {
+      scroller.scrollTo({
+        top: targetTop,
+        behavior: "smooth",
+      });
+    } else {
+      scroller.scrollTop = targetTop;
+    }
+  }, [activeIndex, isOpen, lyrics.length, mobilePanel, trackKey]);
+
+  // Keep focus lifecycle strictly keyed on `isOpen` so playback ticks never steal focus.
   useEffect(() => {
     if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
     const previousBodyOverflow = document.body.style.overflow;
     const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
+    const frame = requestAnimationFrame(() => {
+      (closeButtonRef.current ?? dialogRef.current)?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      handleFocusTrapKeyDown(event, dialogRef.current);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
     return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousHtmlOverflow;
+      previousFocus?.focus?.();
     };
   }, [isOpen]);
 
   if (!music) return null;
 
+  const safeDuration = duration > 0 ? duration : 0;
+  const clampedTime = safeDuration > 0 ? Math.min(currentTime, safeDuration) : 0;
+  const progressPercent =
+    safeDuration > 0 ? Math.min(100, (clampedTime / safeDuration) * 100) : 0;
+  const volumePercent = Math.round(Math.max(0, Math.min(1, volume)) * 100);
+
+  const modeLabel =
+    playMode === "shuffle"
+      ? "随机播放"
+      : playMode === "single"
+        ? "单曲循环"
+        : "顺序播放";
+  const ModeIcon =
+    playMode === "shuffle"
+      ? Shuffle
+      : playMode === "single"
+        ? Repeat1
+        : Repeat;
+  const VolumeIcon =
+    volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+
+  const handleToggleMute = () => {
+    if (!onVolumeChange) return;
+    if (volume > 0) {
+      lastVolumeRef.current = volume;
+      onVolumeChange(0);
+    } else {
+      onVolumeChange(lastVolumeRef.current > 0 ? lastVolumeRef.current : 0.8);
+    }
+  };
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input")) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    if (touch) {
+      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    }
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx < 0 && mobilePanel === "cover") {
+      setMobilePanel("lyrics");
+    } else if (dx > 0 && mobilePanel === "lyrics") {
+      setMobilePanel("cover");
+    }
+  };
+
+  const motionDuration = prefersReducedMotion ? 0 : 0.22;
+
   return (
     <AnimatePresence>
       {isOpen ? (
-        <ConfigProvider
-          theme={{
-            token: {
-              colorPrimary: "#0ea5e9",
-            },
-          }}
+        <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`全屏播放器：${music.title}`}
+          tabIndex={-1}
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+          transition={{ duration: motionDuration, ease: "easeOut" }}
+          className="fixed inset-0 z-[120] flex flex-col overflow-hidden bg-background text-text-primary outline-none"
         >
-          <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 260 }}
-            className="fixed inset-0 z-[120] overflow-hidden bg-[#111315] text-white"
+          {/* Top chrome: single top-left collapse button (+ mobile plain text lyrics toggle) */}
+          <header
+            className="flex shrink-0 items-center justify-between px-6 md:px-10"
+            style={{
+              paddingTop: "max(1.25rem, env(safe-area-inset-top))",
+              paddingBottom: "0.75rem",
+            }}
           >
-            {music.cover ? (
-              <Image
-                src={music.cover}
-                alt=""
-                fill
-                sizes="100vw"
-                className="scale-125 object-cover opacity-70 blur-3xl"
-                unoptimized
-              />
-            ) : null}
-            <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(17,19,21,0.76),rgba(17,19,21,0.54)_48%,rgba(17,19,21,0.82))]" />
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="收起全屏播放器"
+              title="收起播放器"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <ChevronDown className="h-6 w-6" aria-hidden="true" />
+            </button>
 
             <button
               type="button"
-              onClick={onClose}
-              className="fixed z-[160] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-black/35 text-white shadow-lg shadow-black/25 backdrop-blur-xl transition-colors hover:bg-white/18 md:h-11 md:w-11 md:bg-white/10"
-              style={{
-                top: "max(1rem, env(safe-area-inset-top))",
-                right: "max(1rem, env(safe-area-inset-right))",
-              }}
-              aria-label="关闭播放器"
-              title="关闭"
+              onClick={() =>
+                setMobilePanel((prev) => (prev === "cover" ? "lyrics" : "cover"))
+              }
+              className="cursor-pointer rounded-md px-2 py-1 text-[14px] font-medium text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:hidden"
             >
-              <X className="h-5 w-5" />
+              {mobilePanel === "cover" ? "歌词" : "封面"}
             </button>
+          </header>
 
-            <div className="relative z-10 grid h-full w-full px-6 pb-8 pt-16 md:grid-cols-[minmax(320px,0.88fr)_minmax(420px,1.12fr)] md:gap-10 md:px-16 md:py-14 lg:pl-32 lg:pr-24 xl:pl-40 xl:pr-28">
-              <section
-                className={cn(
-                  "min-h-0 flex-col items-center justify-center md:flex",
-                  mobilePanel === "cover" ? "flex" : "hidden"
-                )}
-                onClick={() => setMobilePanel("lyrics")}
-              >
-                <div className="pointer-events-none absolute left-[8%] top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-white/12 blur-3xl md:block" />
-                <div className="relative aspect-square w-full max-w-[min(360px,72vw)] overflow-hidden rounded-[8px] bg-white/10 shadow-2xl shadow-black/35 md:max-w-[360px]">
-                  {music.cover ? (
-                    <Image
-                      src={music.cover}
-                      alt={music.title}
-                      fill
-                      sizes="(max-width: 768px) 70vw, 360px"
-                      className="object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-[#005faa] text-7xl font-bold">
-                      {music.title[0]}
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-6 w-full max-w-[520px] text-center md:mt-6">
-                  <h2 className="truncate text-3xl font-semibold leading-tight md:text-4xl">{music.title}</h2>
-                  <p className="mt-2 truncate text-base text-white/72 md:text-lg">{music.artist}</p>
-                  {music.album ? <p className="mt-1 truncate text-sm text-white/46">{music.album}</p> : null}
-                </div>
-
-                <div className="mt-7 w-full max-w-[520px]" onClick={(event) => event.stopPropagation()}>
-                  <div className="flex items-center justify-center gap-5">
-                    <button
-                      type="button"
-                      onClick={onPrev}
-                      disabled={!onPrev}
-                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/82 backdrop-blur-xl transition-colors hover:bg-white/18 disabled:cursor-not-allowed disabled:opacity-35"
-                      title="上一首"
-                    >
-                      <SkipBack className="h-5 w-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onPlayPause}
-                      className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-white text-[#111315] shadow-lg shadow-black/25 transition-transform active:scale-95"
-                      title={isPlaying ? "暂停" : "播放"}
-                    >
-                      {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-0.5 h-6 w-6 fill-current" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onNext}
-                      disabled={!onNext}
-                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/82 backdrop-blur-xl transition-colors hover:bg-white/18 disabled:cursor-not-allowed disabled:opacity-35"
-                      title="下一首"
-                    >
-                      <SkipForward className="h-5 w-5" />
-                    </button>
+          {/* Main stage */}
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="mx-auto flex min-h-0 w-full max-w-[1080px] flex-1 flex-col px-6 pb-[max(2rem,env(safe-area-inset-bottom))] md:grid md:grid-cols-[360px_minmax(0,1fr)] md:items-center md:gap-16 md:px-12 md:pb-12 lg:gap-24"
+          >
+            {/* Left column: Cover + title/artist + controls */}
+            <section
+              className={cn(
+                "mx-auto flex w-full max-w-[360px] flex-col items-center justify-center md:flex",
+                mobilePanel === "cover" ? "flex flex-1 md:flex-none" : "hidden"
+              )}
+            >
+              {/* Artwork */}
+              <div className="relative aspect-square w-[min(320px,78vw)] overflow-hidden rounded-[12px] bg-surface-subtle shadow-cover md:w-[360px]">
+                {music.cover ? (
+                  <Image
+                    src={music.cover}
+                    alt={music.title}
+                    fill
+                    sizes="(max-width: 768px) 78vw, 360px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-text-muted/50">
+                    <Disc3 className="h-20 w-20" aria-hidden="true" />
                   </div>
-                  <div className="mt-5">
-                    <Slider
-                      min={0}
-                      max={duration || 100}
-                      value={currentTime}
-                      onChange={onSeek}
-                      tooltip={{ formatter: formatTime }}
-                      styles={{
-                        track: { background: "#ffffff" },
-                        rail: { background: "rgba(255,255,255,0.22)" },
-                        handle: { borderColor: "#ffffff" },
-                      }}
-                    />
-                    <div className="flex justify-between px-1 text-xs font-medium tabular-nums text-white/58">
-                      <span>{formatTime(currentTime)}</span>
-                      <span>{formatTime(duration)}</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section
-                className={cn(
-                  "min-h-0 overflow-hidden md:block md:pl-8 lg:pl-14",
-                  mobilePanel === "lyrics" ? "block" : "hidden"
                 )}
-                onClick={() => setMobilePanel("cover")}
-              >
-                <div
-                  ref={lyricScrollRef}
-                  className="h-full overflow-y-auto overscroll-contain py-[28vh] text-center [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-0"
-                  style={{
-                    scrollbarWidth: "none",
-                    msOverflowStyle: "none",
-                  } as CSSProperties & { msOverflowStyle: string }}
+              </div>
+
+              {/* Title and artist */}
+              <div className="mt-7 w-full text-center">
+                <h2
+                  title={music.title}
+                  className="truncate text-[20px] font-medium leading-7 text-text-primary"
                 >
-                  {lyricLoading ? (
-                    <div className="text-xl font-medium text-white/55">歌词加载中...</div>
-                  ) : lyrics.length > 0 ? (
-                    <div className="mx-auto max-w-3xl space-y-5">
-                      {lyrics.map((line, index) => {
-                        const active = index === activeIndex;
-                        return (
-                          <div
-                            key={`${line.time}-${index}`}
-                            ref={active ? activeLineRef : undefined}
-                            className={cn(
-                              "text-center text-xl font-semibold leading-9 text-white/42 transition-all duration-300 md:text-2xl md:leading-10",
-                              active && "scale-105 text-3xl text-white md:text-4xl md:leading-[3.25rem]"
-                            )}
-                          >
-                            {line.text}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="text-xl font-medium text-white/55">暂无歌词</div>
-                  )}
+                  {music.title}
+                </h2>
+                <p
+                  title={music.artist || "未知歌手"}
+                  className="mt-1 truncate text-[14px] leading-5 text-text-muted"
+                >
+                  {isResolving
+                    ? "正在解析音源..."
+                    : music.artist || "未知歌手"}
+                </p>
+              </div>
+
+              {/* Controls centered under cover */}
+              <div className="mt-6 w-full space-y-5">
+                {/* Seek bar + times underneath */}
+                <div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={safeDuration || 100}
+                    step={0.5}
+                    value={clampedTime}
+                    disabled={safeDuration <= 0}
+                    onChange={(event) => onSeek(Number(event.target.value))}
+                    aria-label="播放进度"
+                    aria-valuetext={`${formatTime(clampedTime)} / ${formatTime(safeDuration)}`}
+                    className="coco-seek w-full"
+                    style={
+                      {
+                        "--range-progress": `${progressPercent}%`,
+                      } as CSSProperties
+                    }
+                  />
+                  <div className="mt-1 flex items-center justify-between text-[12px] text-text-muted tabular-nums">
+                    <span>{formatTime(clampedTime)}</span>
+                    <span>{formatTime(safeDuration)}</span>
+                  </div>
                 </div>
-              </section>
-            </div>
-          </motion.div>
-        </ConfigProvider>
+
+                {/* Transport buttons */}
+                <div className="flex items-center justify-center gap-6">
+                  {onTogglePlayMode ? (
+                    <button
+                      type="button"
+                      onClick={onTogglePlayMode}
+                      aria-label={`播放模式：${modeLabel}`}
+                      title={modeLabel}
+                      className={cn(
+                        "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                        playMode !== "order"
+                          ? "text-text-primary"
+                          : "text-text-muted hover:text-text-primary"
+                      )}
+                    >
+                      <ModeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    onClick={onPrev}
+                    disabled={!onPrev}
+                    aria-label="上一首"
+                    title="上一首"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-text-primary transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <SkipBack className="h-5 w-5" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onPlayPause}
+                    disabled={isResolving}
+                    aria-label={
+                      isResolving ? "正在解析音源" : isPlaying ? "暂停" : "播放"
+                    }
+                    title={isPlaying ? "暂停" : "播放"}
+                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {isResolving ? (
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                    ) : isPlaying ? (
+                      <Pause className="h-5 w-5 fill-current" aria-hidden="true" />
+                    ) : (
+                      <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    disabled={!onNext}
+                    aria-label="下一首"
+                    title="下一首"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-text-primary transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <SkipForward className="h-5 w-5" aria-hidden="true" />
+                  </button>
+
+                  {onTogglePlayMode ? (
+                    <span className="inline-block h-8 w-8" aria-hidden="true" />
+                  ) : null}
+                </div>
+
+                {/* Volume */}
+                {onVolumeChange ? (
+                  <div className="mx-auto flex w-44 items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleToggleMute}
+                      aria-label={volume === 0 ? "取消静音" : "静音"}
+                      title={volume === 0 ? "取消静音" : `音量 ${volumePercent}%`}
+                      className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    >
+                      <VolumeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={volume}
+                      onChange={(event) =>
+                        onVolumeChange(Number(event.target.value))
+                      }
+                      aria-label="音量"
+                      aria-valuetext={`${volumePercent}%`}
+                      className="coco-seek coco-seek-muted flex-1"
+                      style={
+                        {
+                          "--range-progress": `${volumePercent}%`,
+                        } as CSSProperties
+                      }
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {/* Right column: Centered plain-text lyrics */}
+            <section
+              className={cn(
+                "min-h-0 flex-1 flex-col md:flex md:h-[min(76vh,680px)]",
+                mobilePanel === "lyrics" ? "flex h-full" : "hidden"
+              )}
+            >
+              <div
+                ref={lyricScrollRef}
+                className="provider-menu-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
+              >
+                {lyricLoading ? (
+                  <div className="flex h-full items-center justify-center text-center">
+                    <p className="text-[14px] text-text-muted">正在加载歌词…</p>
+                  </div>
+                ) : lyrics.length > 0 ? (
+                  <div
+                    key={trackKey ?? "empty"}
+                    className="flex flex-col items-center gap-5 py-[24vh]"
+                  >
+                    {lyrics.map((line, index) => {
+                      const active = index === activeIndex;
+                      return (
+                        <button
+                          key={`${line.time}-${index}`}
+                          ref={active ? activeLineRef : undefined}
+                          type="button"
+                          onClick={() => onSeek(line.time)}
+                          aria-label={`跳转到 ${formatTime(line.time)}：${line.text}`}
+                          aria-current={active ? "true" : undefined}
+                          className={cn(
+                            "block max-w-full cursor-pointer rounded-md text-center text-[22px] font-medium leading-[1.5] transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:text-[25px]",
+                            active
+                              ? "text-text-primary opacity-100"
+                              : "text-text-primary/35 hover:text-text-primary/65"
+                          )}
+                        >
+                          {line.text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-center">
+                    <p className="text-[14px] text-text-muted">暂无歌词</p>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        </motion.div>
       ) : null}
     </AnimatePresence>
   );
