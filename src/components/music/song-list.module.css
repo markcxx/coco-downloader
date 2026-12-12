@@ -18,30 +18,35 @@
 }
 
 .header {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
-  padding-top: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 4px;
 }
 
 .song {
   min-height: 64px;
-  border-radius: 10px;
-  transition: background-color var(--duration-fast) ease;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  transition: background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
 }
 
 .song:nth-child(even) {
-  background: color-mix(in srgb, var(--surface-subtle) 65%, transparent);
+  background: color-mix(in srgb, var(--surface-subtle) 55%, transparent);
 }
 
 .song:hover {
-  background: var(--surface-hover);
+  background: var(--surface-card-hover);
+  border-color: var(--border-hairline);
 }
 
 .song.active {
-  background: color-mix(in srgb, var(--primary-soft) 50%, transparent);
+  background: color-mix(in srgb, var(--primary-soft) 45%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
 }
 
 .leading {
@@ -67,7 +72,8 @@
   flex-shrink: 0;
   position: relative;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
   cursor: pointer;
 }
 
@@ -226,20 +232,22 @@
   gap: 6px;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 9999px;
+  padding: 7px 14px;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
   cursor: pointer;
+  box-shadow: var(--elevation-sm);
   transition: background-color var(--duration-fast) ease,
     border-color var(--duration-fast) ease;
 }
 
 .actionButton:hover:not(:disabled) {
-  background: var(--surface-hover);
+  background: var(--surface-card-hover);
+  border-color: var(--border);
 }
 
 .actionButton:focus-visible {
@@ -295,13 +303,14 @@
     gap: 8px 10px;
     padding: 10px 12px;
     margin-bottom: 8px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    background: var(--surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    background: var(--surface-card);
+    box-shadow: var(--elevation-sm);
   }
 
   .song:nth-child(even) {
-    background: var(--surface);
+    background: var(--surface-card);
   }
 
   .song.noLeading {

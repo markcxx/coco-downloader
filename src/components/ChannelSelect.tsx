@@ -219,12 +219,12 @@ export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>
             data-channel-item
             onClick={() => handleSelectChannel(channel)}
             className={cn(
-              "block w-full rounded-lg border px-3.5 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              "block w-full rounded-xl border px-3.5 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
               isOffline
-                ? "cursor-not-allowed border-border-subtle bg-surface-subtle/60 opacity-65"
+                ? "cursor-not-allowed border-border-hairline bg-surface-subtle/60 opacity-65"
                 : isSelected
-                  ? "cursor-pointer border-primary/40 bg-primary-soft/60"
-                  : "cursor-pointer border-border-subtle bg-surface hover:border-border-strong hover:bg-surface-subtle"
+                  ? "cursor-pointer border-primary/40 bg-primary-soft/55 shadow-sm"
+                  : "cursor-pointer border-border-hairline bg-surface-card hover:border-border hover:bg-surface-card-hover"
             )}
           >
             <span className="flex items-center justify-between gap-2">
@@ -320,9 +320,9 @@ export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>
           }
         }}
         className={cn(
-          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-surface-subtle text-left text-sm font-medium text-text-primary transition-colors outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60",
+          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-surface-subtle text-left text-sm font-medium text-text-primary transition-colors outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60",
           size === "compact" ? "h-9 px-3" : "h-12 px-3.5",
-          open ? "border-primary/50" : "border-border-subtle"
+          open ? "border-primary/50" : "border-border-hairline"
         )}
       >
         <span className="truncate">{triggerText}</span>
@@ -343,7 +343,7 @@ export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>
           aria-label="选择音乐平台与搜索渠道"
           style={{ maxHeight: placement.maxHeight }}
           className={cn(
-            "absolute z-50 flex w-[min(540px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-lg",
+            "absolute z-50 flex w-[min(540px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border-dock bg-surface-panel shadow-panel backdrop-blur-2xl",
             placement.above ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
             placement.alignRight ? "right-0" : "left-0"
           )}
@@ -364,7 +364,7 @@ export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>
                   ?.focus();
               }
             }}
-            className="w-36 shrink-0 space-y-1 overflow-y-auto border-r border-border-subtle bg-surface-subtle/60 p-2"
+            className="w-36 shrink-0 space-y-1 overflow-y-auto border-r border-border-hairline bg-surface-subtle/60 p-2"
           >
             {MUSIC_PLATFORMS.map((platform) => {
               const isCurrent = platform.id === currentPlatform?.id;
@@ -377,7 +377,7 @@ export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>
                   aria-current={isCurrent ? "true" : undefined}
                   onClick={() => setSelectedPlatformId(platform.id)}
                   className={cn(
-                    "flex min-h-10 w-full cursor-pointer items-center justify-between gap-1 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                    "flex min-h-10 w-full cursor-pointer items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                     isCurrent
                       ? "bg-primary-soft text-primary"
                       : "text-text-primary hover:bg-surface-hover"
