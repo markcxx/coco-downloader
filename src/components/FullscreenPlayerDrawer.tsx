@@ -121,7 +121,7 @@ export function FullscreenPlayerDrawer({
     touchStartRef.current = null;
     const scroller = lyricScrollRef.current;
     if (scroller) {
-      scroller.scrollTo({ top: 0, behavior: "auto" });
+      scroller.scrollTop = 0;
     }
   }, [trackKey]);
 
@@ -134,21 +134,31 @@ export function FullscreenPlayerDrawer({
     prevTrackKeyRef.current = trackKey;
 
     if (activeIndex < 0 || lyrics.length === 0) {
-      scroller.scrollTo({ top: 0, behavior: "auto" });
+      scroller.scrollTop = 0;
       return;
     }
 
     const activeLine = activeLineRef.current;
     if (!activeLine) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const targetTop = activeLine.offsetTop - scroller.clientHeight / 3;
-    scroller.scrollTo({
-      top: Math.max(0, targetTop),
-      behavior: trackChanged || reducedMotion ? "auto" : "smooth",
-    });
+    const reducedMotion =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : false;
+    const targetTop = Math.max(
+      0,
+      activeLine.offsetTop - scroller.clientHeight / 3
+    );
+    const shouldAnimate = !trackChanged && !reducedMotion;
+
+    if (shouldAnimate && typeof scroller.scrollTo === "function") {
+      scroller.scrollTo({
+        top: targetTop,
+        behavior: "smooth",
+      });
+    } else {
+      scroller.scrollTop = targetTop;
+    }
   }, [activeIndex, isOpen, lyrics.length, mobilePanel, trackKey]);
 
   // Keep focus lifecycle strictly keyed on `isOpen` so playback ticks never steal focus.
