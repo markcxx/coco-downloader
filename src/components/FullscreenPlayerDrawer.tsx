@@ -98,8 +98,10 @@ export function FullscreenPlayerDrawer({
     }
   }, [volume]);
 
+  const trackKey = music ? `${music.provider}:${music.id}` : null;
+
   const activeIndex = useMemo(() => {
-    if (lyrics.length === 0) return -1;
+    if (lyricLoading || lyrics.length === 0) return -1;
     let index = 0;
     for (let i = 0; i < lyrics.length; i += 1) {
       if (lyrics[i].time <= currentTime + 0.2) {
@@ -109,16 +111,35 @@ export function FullscreenPlayerDrawer({
       }
     }
     return index;
-  }, [currentTime, lyrics]);
+  }, [currentTime, lyricLoading, lyrics]);
 
   const activeLineRef = useRef<HTMLButtonElement | null>(null);
   const lyricScrollRef = useRef<HTMLDivElement | null>(null);
+  const prevTrackKeyRef = useRef<string | null>(trackKey);
+
+  useEffect(() => {
+    touchStartRef.current = null;
+    const scroller = lyricScrollRef.current;
+    if (scroller) {
+      scroller.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [trackKey]);
 
   useEffect(() => {
     if (!isOpen) return;
     const scroller = lyricScrollRef.current;
+    if (!scroller) return;
+
+    const trackChanged = prevTrackKeyRef.current !== trackKey;
+    prevTrackKeyRef.current = trackKey;
+
+    if (activeIndex < 0 || lyrics.length === 0) {
+      scroller.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
     const activeLine = activeLineRef.current;
-    if (!scroller || !activeLine) return;
+    if (!activeLine) return;
 
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -126,9 +147,9 @@ export function FullscreenPlayerDrawer({
     const targetTop = activeLine.offsetTop - scroller.clientHeight / 3;
     scroller.scrollTo({
       top: Math.max(0, targetTop),
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: trackChanged || reducedMotion ? "auto" : "smooth",
     });
-  }, [activeIndex, isOpen, mobilePanel]);
+  }, [activeIndex, isOpen, lyrics.length, mobilePanel, trackKey]);
 
   // Keep focus lifecycle strictly keyed on `isOpen` so playback ticks never steal focus.
   useEffect(() => {
@@ -463,7 +484,10 @@ export function FullscreenPlayerDrawer({
                     <p className="text-[14px] text-text-muted">正在加载歌词…</p>
                   </div>
                 ) : lyrics.length > 0 ? (
-                  <div className="flex flex-col items-start gap-5 py-[24vh]">
+                  <div
+                    key={trackKey ?? "empty"}
+                    className="flex flex-col items-start gap-5 py-[24vh]"
+                  >
                     {lyrics.map((line, index) => {
                       const active = index === activeIndex;
                       return (

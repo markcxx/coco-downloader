@@ -281,7 +281,6 @@ export default function Home() {
         activeDownloadCount={activeDownloadCount}
       />
       <FullscreenPlayerDrawer
-        key={activeMusic ? `${activeMusic.provider}:${activeMusic.id}` : "empty"}
         isOpen={playerDrawerOpen}
         music={activeMusic}
         isPlaying={playing}
