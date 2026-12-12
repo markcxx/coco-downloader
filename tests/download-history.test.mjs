@@ -77,12 +77,24 @@ test('denied storage access, quota exhaustion and server rendering remain safe',
 
 test('drawer tab clicks expose every status and preserve browser download links', () => {
   const history = loadHistory(storage());
+  const utils = { cn: (...values) => values.filter(Boolean).join(' ') };
+  const focusUtils = loadSource('src/components/ui/focus-utils.ts');
+  const panelMod = loadSource('src/components/ui/Panel.tsx', {
+    '@/lib/utils': utils,
+    './focus-utils': focusUtils,
+  });
+  const cardMod = loadSource('src/components/download/DownloadTaskCard.tsx', {
+    '@/lib/utils': utils,
+    '@/components/BrowserDownloadNotice': { BrowserDownloadNotice: () => null },
+  });
   let activeTab = 'downloading';
   const drawer = loadSource('src/components/DownloadDrawer.tsx', {
     react: { ...React, useState: () => [activeTab, value => { activeTab = value; }] },
     '@/lib/download-history': history,
-    '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') },
+    '@/lib/utils': utils,
     '@/components/BrowserDownloadNotice': { BrowserDownloadNotice: () => null },
+    '@/components/ui/Panel': panelMod,
+    '@/components/download/DownloadTaskCard': cardMod,
   }).DownloadDrawer;
   const tasks = ['pending', 'downloading', 'browser-ready', 'completed', 'error', 'handed-off'].map(status => task(status, { sourceUrl: `https://audio.example/${status}.mp3` }));
   const props = { tasks, isOpen: true, onOpen() {}, onClose() {}, onRemoveTask() {}, onClearCompleted() {}, onBrowserHandoff() {} };
