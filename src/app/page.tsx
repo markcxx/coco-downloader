@@ -53,7 +53,7 @@ function PanelQuerySync({
 export default function Home() {
   const {
     activeMusic, playing, resolvingMusicId, currentTime, duration, volume, playMode,
-    lyricLines, lyricLoading, playerDrawerOpen, setPlayerDrawerOpen, handlePlay,
+    lyricLines, lyricLoading, playerDrawerOpen, setPlayerDrawerOpen, handlePlay, playQueue,
     handleSeek, setVolume, togglePlayMode, canPrev, canNext, handlePrev, handleNext,
   } = useWebPlayer();
   const {
@@ -204,6 +204,7 @@ export default function Home() {
           activeMusic={activeMusic}
           playing={playing}
           resolvingMusicId={resolvingMusicId}
+          onPlayQueue={playQueue}
           onPlay={(item, queue) => void handlePlay(item, queue)}
           inPlaylist={inPlaylist}
           onAddToPlaylist={addToPlaylist}
@@ -227,6 +228,7 @@ export default function Home() {
         isOpen={isPlaylistOpen}
         onClose={handleClosePlaylist}
         items={playlist}
+        onPlayQueue={playQueue}
         onPlay={(item) => void handlePlay(item, playlist)}
         onRemove={removeFromPlaylist}
         activeMusic={activeMusic}

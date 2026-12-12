@@ -6,7 +6,7 @@ import { message } from "antd";
 import { BrowserDirectDownloadError, fetchAudioBlob } from "@/lib/browser-download";
 import type { MusicItem } from "@/types/music";
 import { useDownloadTasks } from "@/hooks/useDownloadTasks";
-import { isActiveDownload, isDownloadHistory } from "@/lib/download-history";
+import { isActiveDownload, isClearableTask } from "@/lib/download-history";
 import type { DownloadTask } from "@/types/download";
 
 import { createDownloadQueue, needsBatchConfirmation, prepareRetry } from "./download-queue";
@@ -202,7 +202,7 @@ export function useDownloadManager() {
       }
     },
     removeTask: (id: string) => setDownloadTasks(prev => prev.filter(t => t.id !== id)),
-    clearHistory: () => setDownloadTasks(prev => prev.filter(t => !isDownloadHistory(t))),
+    clearHistory: () => setDownloadTasks(prev => prev.filter(t => !isClearableTask(t))),
     markHandedOff: (id: string) => setDownloadTasks(prev => prev.map(t => t.id === id && t.status === 'browser-ready' ? { ...t, status: 'handed-off' } : t)),
     batchBusy: downloadingCount,
     qualityPrompt: { open: Boolean(qualityModal), mode: qualityModal?.mode ?? 'single',

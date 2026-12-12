@@ -124,7 +124,7 @@ function playerHarness() {
     },
     antd: { message: { error: value => errors.push(value), info() {} } },
     '@/lib/music-channels': { getMusicChannel: () => ({ preview: true }) },
-    '@/lib/player-queue': { adjacentIndex: () => -1, queueOrder: () => [0] },
+    '@/lib/player-queue': loadSource('src/lib/player-queue.ts'),
     '@/lib/playback-shortcut': shortcut,
   }, {
     ...dom, document,
@@ -184,4 +184,27 @@ test('resolving a track prevents shortcut reentry and repeats never restart play
   assert.equal(h.audio.playCalls, 1);
   assert.equal(h.audio.paused, false);
   h.cleanup();
+});
+
+test('Play All installs the requested queue while the first track is playing or paused', async () => {
+  for (const paused of [false, true]) {
+    const h = playerHarness();
+    const oldNext = { ...song, id: 'old' };
+    const newNext = { ...song, id: 'new' };
+    await h.player.handlePlay(song, [song, oldNext]);
+    if (paused) await h.player.handlePlay(song);
+    const calls = h.audio.playCalls;
+    h.audio.currentTime = 23;
+    let pauses = 0;
+    h.audio.addEventListener('pause', () => pauses++);
+    await h.player.playQueue([song, newNext]);
+    assert.equal(pauses, 0);
+    assert.equal(h.audio.playCalls, calls + Number(paused));
+    assert.equal(h.audio.currentTime, 23);
+    assert.equal(h.render().playing, true);
+    h.player.handleNext();
+    await settle();
+    assert.equal(h.render().activeMusic.id, newNext.id);
+    h.cleanup();
+  }
 });

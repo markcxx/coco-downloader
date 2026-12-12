@@ -34,17 +34,17 @@ class MusicServiceTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             api.resolve_item(song(), usage="playback")
 
-    @patch.object(api, "get_provider")
-    def test_search_pagination_and_context(self, get):
-        get.return_value.search.return_value = [song() for _ in range(10)]
+    @patch.object(get_provider("gdstudio-netease"), "search")
+    def test_search_pagination_and_context(self, search):
+        search.return_value = [song() for _ in range(10)]
         result = api.search_music("gdstudio-netease", " test ", 5, -1)
-        get.return_value.search.assert_called_once_with("test", 5, 0)
+        search.assert_called_once_with("test", 5, 0)
         self.assertEqual(len(result), 5)
         self.assertEqual(result[0].extra["title"], "歌曲")
 
-    @patch.object(api, "get_provider")
-    def test_original_meting_retains_quality_selection(self, get):
-        get.return_value.search.return_value = [
+    @patch.object(get_provider("netease"), "search")
+    def test_original_meting_retains_quality_selection(self, search):
+        search.return_value = [
             MusicItem("123", "歌", "歌手", "netease")
         ]
         item = api.search_music("netease", "test")[0]

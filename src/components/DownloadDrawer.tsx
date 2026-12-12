@@ -12,7 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
-import { isActiveDownload } from "@/lib/download-history";
+import { isActiveDownload, isClearableTask } from "@/lib/download-history";
 import { cn } from "@/lib/utils";
 import type { DownloadTask } from "@/types/download";
 
@@ -276,9 +276,7 @@ export function DownloadDrawer({
     return b.startTime - a.startTime;
   });
 
-  const hasCompleted = tasks.some(
-    (task) => task.status === "completed" || task.status === "handed-off"
-  );
+  const hasCompleted = tasks.some(isClearableTask);
 
   const headerAction = hasCompleted ? (
     <button

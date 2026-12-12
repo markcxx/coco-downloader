@@ -23,11 +23,10 @@ export function useChannelSearch() {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searched, setSearched] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
+  const [nextPage, setNextPage] = useState<{ offset: number; continuation?: string } | null>(null);
   const [error, setError] = useState<SearchError | null>(null);
   const requestId = useRef(0);
   const submittedQuery = useRef('');
-  const nextOffset = useRef(0);
   const pageInFlight = useRef(false);
 
   useEffect(() => {
@@ -49,13 +48,12 @@ export function useChannelSearch() {
 
   function resetResults() {
     requestId.current++;
-    nextOffset.current = 0;
+    setNextPage(null);
     pageInFlight.current = false;
     setError(null);
     setLoadingMore(false);
     setResults([]);
     setResultFilter('');
-    setHasMore(false);
   }
 
   function changeChannel(id: string) {
@@ -64,6 +62,19 @@ export function useChannelSearch() {
     setLoading(false);
     setSearched(false);
     setProvider(id);
+  }
+
+  async function readPage(term: string, id: number, previous: MusicItem[], offset: number, continuation?: string) {
+    const page = await fetchSearchPage(term, provider, offset, continuation);
+    if (id !== requestId.current) return;
+    const merged = mergePage(previous, page.items);
+    let next = page.nextOffset;
+    if (next === undefined) {
+      const fullPage = page.items.length === SEARCH_PAGE_SIZE && merged.length > previous.length;
+      next = fullPage ? offset + page.items.length : null;
+    }
+    setResults(merged);
+    setNextPage(next !== null && next > offset ? { offset: next, continuation: page.continuation } : null);
   }
 
   async function performSearch(value: string) {
@@ -77,11 +88,7 @@ export function useChannelSearch() {
     setSearched(true);
     setLoading(true);
     try {
-      const items = await fetchSearchPage(term, provider, 0);
-      if (id !== requestId.current) return;
-      nextOffset.current = items.length;
-      setResults(mergePage([], items));
-      setHasMore(items.length === SEARCH_PAGE_SIZE);
+      await readPage(term, id, [], 0);
     } catch (cause) {
       if (id === requestId.current) setError({
         message: errorMessage(cause, '搜索失败，请重试或切换渠道'),
@@ -93,18 +100,13 @@ export function useChannelSearch() {
   }
 
   async function loadMore() {
-    if (loading || pageInFlight.current || !hasMore) return;
+    if (loading || pageInFlight.current || !nextPage) return;
     const id = requestId.current;
     pageInFlight.current = true;
     setError(null);
     setLoadingMore(true);
     try {
-      const items = await fetchSearchPage(submittedQuery.current, provider, nextOffset.current);
-      if (id !== requestId.current) return;
-      nextOffset.current += items.length;
-      const merged = mergePage(results, items);
-      setHasMore(items.length === SEARCH_PAGE_SIZE && merged.length > results.length);
-      setResults(merged);
+      await readPage(submittedQuery.current, id, results, nextPage.offset, nextPage.continuation);
     } catch (cause) {
       if (id === requestId.current) setError({ message: errorMessage(cause, '加载失败'), retry: loadMore });
     } finally {
@@ -120,6 +122,6 @@ export function useChannelSearch() {
   const removeHistory = (term: string) => setHistory(previous => previous.filter(entry => entry !== term));
   return {
     query, setQuery, provider, changeChannel, results, visibleResults, resultFilter, setResultFilter,
-    loading, loadingMore, searched, hasMore, error, performSearch, loadMore, history, removeHistory, preferencesReady,
+    loading, loadingMore, searched, hasMore: nextPage !== null, error, performSearch, loadMore, history, removeHistory, preferencesReady,
   };
 }
