@@ -16,7 +16,7 @@ function classify(message, status) {
   if (/签名|signature/i.test(message)) return 'signature';
   if ([401, 403, 429, 451].includes(status) || /\b(401|403|429|451)\b|forbidden|验证码|拒绝访问|过于频繁|要求登录|拦截/i.test(message)) return 'blocked';
   if (/empty|暂无|为空|未提供可用的音频地址|Failed to get play url/i.test(message)) return 'empty';
-  if (/schema|json|magic|页面结构|响应结构|未返回有效数据/i.test(message)) return 'schema-changed';
+  if (/schema|json|magic|non-audio|页面结构|响应结构|未返回有效数据/i.test(message)) return 'schema-changed';
   return 'http';
 }
 
@@ -35,7 +35,7 @@ async function prefix(response) {
   } finally { await reader.cancel(); }
   const data = Buffer.concat(chunks);
   const mime = audioMimeFromSignature(data);
-  if (!mime) throw Error('Unknown audio magic');
+  if (!mime) throw Error('Unknown audio magic (' + data.subarray(0, 12).toString('hex') + ')');
   return { bytesRead: size, mime };
 }
 

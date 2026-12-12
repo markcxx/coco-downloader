@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getProvider } from '@/lib/providers';
-import { getMusicPlatform } from '@/lib/music-channels';
+import { DEFAULT_CHANNEL_ID, getMusicPlatform } from '@/lib/music-channels';
 import { NeteaseLyrics } from '@/lib/lyrics/netease';
 import { QQLyrics } from '@/lib/lyrics/qq';
 import { KugouLyrics } from '@/lib/lyrics/kugou';
@@ -9,7 +9,7 @@ import type { LyricData } from '@/types/music';
 
 export async function GET(request: NextRequest) {
   const params=request.nextUrl.searchParams;
-  const id=params.get('id'), channel=params.get('provider') || 'gdstudio-netease';
+  const id=params.get('id'), channel=params.get('provider') || DEFAULT_CHANNEL_ID;
   if (!id) return NextResponse.json({error:'缺少歌曲 ID'},{status:400});
   try {
     const provider=getProvider(channel) as { getLyric?: (id:string,extra?:unknown)=>Promise<LyricData> };

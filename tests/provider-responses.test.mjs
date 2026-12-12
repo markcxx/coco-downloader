@@ -8,11 +8,11 @@ import * as cheerio from 'cheerio';
 function loadProvider(name, axios) {
   const context = { exports: {}, URL, console: { error() {} }, require(id) {
     if (id === '@/lib/lyrics/kuwo') {
-      const module = { ...context, exports: {} };
+      const contextWithLyrics = { ...context, exports: {} };
       vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/lyrics/kuwo.ts', 'utf8'), {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-      }).outputText, module);
-      return module.exports;
+      }).outputText, contextWithLyrics);
+      return contextWithLyrics.exports;
     }
     if (id === 'axios') return { default: axios };
     if (id === 'cheerio') return cheerio;

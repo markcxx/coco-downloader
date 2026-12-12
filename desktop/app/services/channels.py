@@ -13,6 +13,7 @@ class Channel:
     name: str
     delivery: str = "audio"
     paged: bool = False
+    offline_reason: str = ""
 
     @property
     def batch_download(self) -> bool:
@@ -32,7 +33,7 @@ MUSIC_PLATFORMS = (
         "网易云音乐",
         (
             Channel("netease", "Meting", paged=True),
-            Channel("gdstudio-netease", "GD音乐台", paged=True),
+            Channel("gdstudio-netease", "GD音乐台", paged=True, offline_reason="搜索服务返回 401"),
             Channel("at38-netease", "51ape", paged=True),
             Channel("jianbin-netease", "煎饼"),
         ),
@@ -51,7 +52,7 @@ MUSIC_PLATFORMS = (
         "酷狗音乐",
         (
             Channel("jianbin-kugou", "煎饼"),
-            Channel("kugou", "90svip", paged=True),
+            Channel("kugou", "90svip", paged=True, offline_reason="音频解析服务连接失败"),
         ),
     ),
     Platform(
@@ -61,13 +62,17 @@ MUSIC_PLATFORMS = (
             Channel("bodian", "波点 · 天宝", paged=True),
             Channel("qqmp3", "米兔（QQMP3）"),
             Channel("jianbin-kuwo", "煎饼"),
-            Channel("gequhai", "歌曲海"),
-            Channel("gequke", "歌曲客", paged=True),
-            Channel("livepoo", "力音 · 网盘下载", delivery="source-page", paged=True),
+            Channel("gequhai", "歌曲海", offline_reason="音频解析请求被拒绝"),
+            Channel("gequke", "歌曲客", paged=True, offline_reason="搜索服务暂时无法访问"),
+            Channel("livepoo", "力音 · 网盘下载", delivery="source-page", paged=True, offline_reason="原站已改为软件目录"),
         ),
     ),
     Platform("migu", "咪咕音乐", ()),
 )
+
+
+SELECTABLE_CHANNEL_IDS = [c.id for p in MUSIC_PLATFORMS for c in p.channels if not c.offline_reason]
+DEFAULT_CHANNEL_ID = "gdstudio-netease" if "gdstudio-netease" in SELECTABLE_CHANNEL_IDS else SELECTABLE_CHANNEL_IDS[0]
 
 
 def get_channel(channel_id: str) -> Channel:

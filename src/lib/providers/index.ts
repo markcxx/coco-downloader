@@ -1,3 +1,4 @@
+import { DEFAULT_CHANNEL_ID } from '../music-channels';
 import { BodianProvider } from './impl/bodian';
 import { QQProvider } from './impl/qq';
 import { KugouProvider } from './impl/kugou';
@@ -29,7 +30,7 @@ const providers: Record<string, MusicProvider> = {
   'jianbin-kuwo': new JianbinProvider('jianbin-kuwo', 'kuwo'),
 };
 
-export function getProvider(name: string = 'gdstudio-netease'): MusicProvider {
+export function getProvider(name: string = DEFAULT_CHANNEL_ID): MusicProvider {
   const provider = Object.hasOwn(providers, name) ? providers[name] : undefined;
   if (!provider) throw new Error('该渠道已下架或不存在，请重新选择音乐平台与渠道');
   return provider;

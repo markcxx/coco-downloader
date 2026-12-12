@@ -1,5 +1,7 @@
 import type { MusicItem } from '@/types/music';
 
+import { isChannelSelectable, resolveDefaultChannelId } from './music-channels';
+
 export function readPreference(key: string): unknown {
   try {
     if (typeof window === 'undefined') return undefined;
@@ -25,12 +27,13 @@ export function readSearchHistory(): string[] {
     : [];
 }
 
-export function readSearchProvider(validIds: string[], fallback: string): string {
+export function readSearchProvider(validIds?: readonly string[], preferred?: string): string {
+  const fallback = resolveDefaultChannelId(validIds, preferred);
   try {
     if (typeof window === 'undefined') return fallback;
     // Preserve compatibility with the original PR's unquoted string value.
     const saved = window.localStorage.getItem('coco-search-provider');
-    return saved && validIds.includes(saved) ? saved : fallback;
+    return saved && (!validIds || validIds.includes(saved)) && isChannelSelectable(saved) ? saved : fallback;
   } catch {
     return fallback;
   }
