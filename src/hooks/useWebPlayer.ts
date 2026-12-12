@@ -49,17 +49,37 @@ export function useWebPlayer() {
       .finally(() => { if (!controller.signal.aborted) setLyricLoading(false); });
   }, []);
 
-  const handlePlay = useCallback(async (item: MusicItem, queue?: MusicItem[], restart = false) => {
+  const handlePlay = useCallback(async (item: MusicItem, queue?: MusicItem[], intent: 'toggle' | 'start' | 'restart' = 'toggle') => {
     if (getMusicChannel(item.provider)?.preview === false) { void message.info('此渠道仅提供下载入口，不支持播放'); return; }
     const audio = audioRef.current;
     if (!audio) return;
     const state = session.current;
-    if (!restart && sameSong(state.item, item) && audio.src && !state.resolving) {
-      if (!audio.paused) { audio.pause(); return; }
-      try { await audio.play(); } catch {
-        audio.pause();
-        setPlaying(false);
-        void message.error('播放失败，请重试');
+    const current = sameSong(state.item, item);
+    const reuseAudio = current && audio.src && !state.resolving && intent !== 'restart';
+    if (intent === 'toggle' && reuseAudio && !audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    if (intent === 'start' || !reuseAudio) {
+      const candidates = queue?.filter(song => getMusicChannel(song.provider)?.preview !== false);
+      if (candidates?.length) {
+        state.queue = candidates;
+        state.index = candidates.findIndex(song => sameSong(song, item));
+        state.order = queueOrder(candidates.length, state.index, state.mode);
+      } else if (!state.queue.some(song => sameSong(song, item))) {
+        state.queue = [item]; state.index = 0; state.order = [0];
+      } else state.index = state.queue.findIndex(song => sameSong(song, item));
+      syncNavigation();
+    }
+    if (intent === 'start' && current && state.resolving) return;
+    if (reuseAudio) {
+      if (audio.paused) {
+        try { await audio.play(); } catch {
+          audio.pause();
+          setPlaying(false);
+          void message.error('播放失败，请重试');
+        }
       }
       return;
     }
@@ -70,14 +90,6 @@ export function useWebPlayer() {
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
-    const candidates = queue?.filter(song => getMusicChannel(song.provider)?.preview !== false);
-    if (candidates?.length) {
-      state.queue = candidates;
-      state.index = candidates.findIndex(song => sameSong(song, item));
-      state.order = queueOrder(candidates.length, state.index, state.mode);
-    } else if (!state.queue.some(song => sameSong(song, item))) {
-      state.queue = [item]; state.index = 0; state.order = [0];
-    } else state.index = state.queue.findIndex(song => sameSong(song, item));
     state.item = item;
     state.resolving = true;
     setActiveMusic(item);
@@ -85,7 +97,6 @@ export function useWebPlayer() {
     setCurrentTime(0);
     setDuration(0);
     setResolvingMusicId(item.id);
-    syncNavigation();
     loadLyrics(item);
     try {
       const params = new URLSearchParams({ id: item.id, provider: item.provider, extra: JSON.stringify({ ...(item.extra as Record<string, unknown> || {}), usage: 'playback' }) });
@@ -107,6 +118,11 @@ export function useWebPlayer() {
     }
   }, [syncNavigation, loadLyrics]);
 
+  const playQueue = (songs: MusicItem[]) => {
+    const first = songs.find(song => getMusicChannel(song.provider)?.preview !== false);
+    if (first) return handlePlay(first, songs, 'start');
+  };
+
   useEffect(() => installPlaybackShortcut(
     document,
     () => Boolean(session.current.item && !session.current.resolving),
@@ -119,7 +135,7 @@ export function useWebPlayer() {
   const navigate = useCallback((direction: 1 | -1) => {
     const state = session.current;
     const next = adjacentIndex(state.order, state.index, direction);
-    if (next >= 0) void handlePlay(state.queue[next], undefined, true);
+    if (next >= 0) void handlePlay(state.queue[next], undefined, 'restart');
   }, [handlePlay]);
 
   useEffect(() => {
@@ -170,6 +186,6 @@ export function useWebPlayer() {
     setPlayMode(state.mode); syncNavigation();
   };
   return { activeMusic, playing, resolvingMusicId, currentTime, duration, volume, playMode, lyricLines, lyricLoading,
-    playerDrawerOpen, setPlayerDrawerOpen, handlePlay, handleSeek, setVolume: changeVolume, togglePlayMode,
+    playerDrawerOpen, setPlayerDrawerOpen, handlePlay, playQueue, handleSeek, setVolume: changeVolume, togglePlayMode,
     canPrev: navigation.canPrev, canNext: navigation.canNext, handlePrev: () => navigate(-1), handleNext: () => navigate(1) };
 }

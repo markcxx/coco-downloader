@@ -11,6 +11,7 @@ export interface PlaylistDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: MusicItem[];
+  onPlayQueue: (songs: MusicItem[]) => void;
   onPlay: (item: MusicItem) => void;
   onRemove: (item: MusicItem) => void;
   activeMusic?: MusicItem | null;
@@ -22,6 +23,7 @@ export function PlaylistDrawer({
   onClose,
   items,
   onPlay,
+  onPlayQueue,
   onRemove,
   activeMusic = null,
   playing = false,
@@ -35,9 +37,7 @@ export function PlaylistDrawer({
       <button
         type="button"
         disabled={!firstPlayable}
-        onClick={() => {
-          if (firstPlayable) onPlay(firstPlayable);
-        }}
+        onClick={() => onPlayQueue(items)}
         aria-label="播放歌单全部歌曲"
         className="cursor-pointer rounded-md px-1 py-0.5 text-[13px] font-medium text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40"
       >

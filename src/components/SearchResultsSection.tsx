@@ -57,6 +57,7 @@ export interface SearchResultsSectionProps {
   activeMusic: MusicItem | null;
   playing: boolean;
   resolvingMusicId: string | null;
+  onPlayQueue: (songs: MusicItem[]) => void;
   onPlay: (item: MusicItem, queue: MusicItem[]) => void;
   inPlaylist: (item: MusicItem) => boolean;
   onAddToPlaylist: (item: MusicItem) => void;
@@ -91,6 +92,7 @@ export function SearchResultsSection({
   playing,
   resolvingMusicId,
   onPlay,
+  onPlayQueue,
   inPlaylist,
   onAddToPlaylist,
   onRemoveFromPlaylist,
@@ -192,9 +194,7 @@ export function SearchResultsSection({
               <SongActionButton
                 primary
                 disabled={!firstPlayable}
-                onClick={() => {
-                  if (firstPlayable) onPlay(firstPlayable, visibleResults);
-                }}
+                onClick={() => onPlayQueue(visibleResults)}
               >
                 <Play size={15} aria-hidden="true" />
                 播放全部
