@@ -44,8 +44,11 @@ class DesktopTests(unittest.TestCase):
         expected = [(key, name) for key, name in re.findall(r"\{ id: '([^']+)', name: '([^']+)'", web) if key in PROVIDERS]
         card = SearchCard()
         combo = card.platformComboBox
-        actual = [(key, action.text().removesuffix("（离线）")) for key, action in combo._actions.items()]
-        self.assertEqual(actual, expected)
+        actual = [(key, action.text()) for key, action in combo._actions.items()]
+        self.assertEqual(actual, [
+            (key, name + "（离线）" if get_channel(key).availability == "offline" else name)
+            for key, name in expected
+        ])
         self.assertEqual(set(PROVIDERS), {key for key, _ in expected})
         emitted = []
         card.searchRequested.connect(lambda query, provider: emitted.append(provider))
