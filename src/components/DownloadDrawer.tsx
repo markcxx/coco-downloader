@@ -30,6 +30,24 @@ interface DownloadDrawerProps {
   onRetryTask?: (taskId: string) => void;
 }
 
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+function getDrawerFocusableElements(container: HTMLElement | null): HTMLElement[] {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      !element.hasAttribute("disabled") &&
+      element.getAttribute("aria-hidden") !== "true"
+  );
+}
+
 function DownloadDrawerLifecycle({
   isOpen,
   onClose,
@@ -45,15 +63,59 @@ function DownloadDrawerLifecycle({
 
   useEffect(() => {
     if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const getPanel = () =>
+      document.querySelector<HTMLElement>('[data-download-drawer="true"]');
+
+    const frame = requestAnimationFrame(() => {
+      const panel = getPanel();
+      const focusable = getDrawerFocusableElements(panel);
+      (focusable[0] ?? panel)?.focus();
+    });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
         onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const panel = getPanel();
+      if (!panel) return;
+      const focusable = getDrawerFocusableElements(panel);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (!active || active === first || !panel.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !panel.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
   }, [isOpen]);
 
   return null;
@@ -105,15 +167,17 @@ export function DownloadDrawer({
             />
 
             <motion.div
+              data-download-drawer="true"
               role="dialog"
               aria-modal="true"
               aria-label="下载管理"
+              tabIndex={-1}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
               className={cn(
-                "fixed z-[100] flex w-full flex-col gap-4 bg-surface-elevated p-5 text-text-primary shadow-lg",
+                "fixed z-[100] flex w-full flex-col gap-4 bg-surface-elevated p-5 text-text-primary shadow-lg outline-none",
                 "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t border-border",
                 "sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:max-w-[400px] sm:rounded-none sm:border-l sm:border-t-0"
               )}
