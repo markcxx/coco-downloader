@@ -15,6 +15,7 @@ TEST_DIR = tempfile.TemporaryDirectory()
 with patch("PyQt5.QtCore.QStandardPaths.writableLocation", return_value=TEST_DIR.name):
     from app.services.download_service import DownloadService, DownloadThread, DownloadTaskStatus
     from app.common.config import cfg
+from app.services.channels import DEFAULT_CHANNEL_ID, get_channel
 from app.components.download_task_card import DownloadTaskCard
 from app.components.search_card import SearchCard
 from app.models.music import MusicItem, PlayInfo
@@ -43,7 +44,7 @@ class DesktopTests(unittest.TestCase):
         expected = [(key, name) for key, name in re.findall(r"\{ id: '([^']+)', name: '([^']+)'", web) if key in PROVIDERS]
         card = SearchCard()
         combo = card.platformComboBox
-        actual = [(key, action.text()) for key, action in combo._actions.items()]
+        actual = [(key, action.text().removesuffix("（离线）")) for key, action in combo._actions.items()]
         self.assertEqual(actual, expected)
         self.assertEqual(set(PROVIDERS), {key for key, _ in expected})
         emitted = []
@@ -51,7 +52,9 @@ class DesktopTests(unittest.TestCase):
         for key, _ in expected:
             combo.setCurrentData(key)
             card._on_search("test")
-            self.assertEqual(emitted[-1], key)
+            offline = bool(get_channel(key).offline_reason)
+            self.assertEqual(combo._actions[key].isEnabled(), not offline)
+            self.assertEqual(emitted[-1], DEFAULT_CHANNEL_ID if offline else key)
             self.assertEqual(get_provider(key).name, key)
         with self.assertRaises(ValueError):
             get_provider("音源2")

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { DEFAULT_CHANNEL_ID } from '@/lib/music-channels';
 import { getProvider } from '@/lib/providers';
 import { providerErrorMessage } from '@/lib/api-error';
 
@@ -14,7 +15,7 @@ function parseExtra(value: string | null) {
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const id = searchParams.get('id');
-  const providerName = searchParams.get('provider') || 'gdstudio-netease';
+  const providerName = searchParams.get('provider') || DEFAULT_CHANNEL_ID;
   const extra = parseExtra(searchParams.get('extra'));
 
   if (!id) {

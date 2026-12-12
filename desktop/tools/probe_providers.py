@@ -25,6 +25,9 @@ def probe(name, query):
             try:
                 info = provider.get_play_info(item.id, {**item.extra, "level": "exhigh"})
                 sample["resolved_host"] = urlparse(info.url).hostname
+                sample["delivery"] = info.delivery
+                if info.delivery == "source-page":
+                    continue
                 with requests.Session() as session:
                     session.trust_env = False
                     with session.get(info.url, headers={"User-Agent": "Mozilla/5.0", **info.headers, "Range": "bytes=0-4095"}, timeout=12, stream=True) as response:

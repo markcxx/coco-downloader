@@ -1,4 +1,5 @@
 from app.services.errors import ProviderNetworkError
+from app.services.providers.livepoo import LivepooProvider
 from app.services.providers.qq import QQProvider
 from app.services.providers.bodian import BodianProvider
 from app.models.music import PlayInfo
@@ -10,6 +11,27 @@ from app.services.providers.qqmp3 import QQMp3Provider
 
 
 class ProviderRepairTests(unittest.TestCase):
+    def test_livepoo_replaced_catalog(self):
+        provider = LivepooProvider()
+        with self.assertRaisesRegex(ValueError, "页面结构"):
+            provider._parse_search_html("<title>ModZoo</title><main>软件目录</main>")
+        self.assertEqual(provider._parse_search_html('<ul class="tuij_song"></ul>'), [])
+
+    def test_qq_login_required(self):
+        provider = QQProvider()
+        provider._http = Mock()
+        provider._http.post_json.return_value = {
+            "code": 0, "music.search.SearchCgiService.DoSearchForQQMusicMobile": {"code": 2001},
+        }
+        with self.assertRaisesRegex(ValueError, "要求登录"):
+            provider.search("test")
+
+    def test_qqmp3_lyric(self):
+        provider = QQMp3Provider()
+        for raw, expected in [("[00:01.25]示例", 1), ("歌词获取失败", 0)]:
+            with patch.object(provider, "_get_detail", return_value={"code": 200, "data": {"lrc": raw}}):
+                self.assertEqual(len(provider.get_lyric("50").lines), expected)
+
     def test_qqmp3_expired_audio_uses_backup(self):
         provider = QQMp3Provider()
         provider._http = Mock()

@@ -80,6 +80,8 @@ class QQOfficialProvider(MusicProvider):
             return []
 
         request_data = data.get(SEARCH_REQUEST_KEY, {})
+        if isinstance(request_data, dict) and request_data.get("code") == 2001:
+            raise ValueError("QQ 音乐搜索要求登录，请稍后重试或切换渠道")
         if not isinstance(request_data, dict) or request_data.get("code") != 0:
             LOGGER.warning("QQ mobile search request failed: %s", request_data)
             return []
@@ -243,7 +245,7 @@ class QQOfficialProvider(MusicProvider):
                     bitrate=payload.get("kbps") or payload.get("quality"),
                     cover=payload.get("cover") if isinstance(payload.get("cover"), str) else None,
                 )
-        raise ValueError("Failed to get vkeys url")
+        raise ValueError("VKeys 未提供可用的音频地址，请尝试其他歌曲或渠道")
 
 
 def _decode_base64(value: str) -> str:

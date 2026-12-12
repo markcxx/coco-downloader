@@ -1,0 +1,3085 @@
+{
+  "checkedAt": "2026-12-13",
+  "queries": [
+    "周杰伦 晴天",
+    "陈奕迅"
+  ],
+  "webTimeoutMs": 20000,
+  "maxConcurrentChannels": 4,
+  "audioPrefixLimit": 4096,
+  "scope": "Web results measure upstream behavior before offline selection was disabled. Offline gate checks were recorded separately. Desktop samples use the existing probe with the query 晴天.",
+  "channels": [
+    {
+      "provider": "netease",
+      "availability": "available",
+      "before": {
+        "web": {
+          "passed": 19,
+          "attempted": 19,
+          "failures": []
+        },
+        "desktop": {
+          "provider": "netease",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天 (原唱 周杰伦)",
+              "artist": "RyaVocal",
+              "resolved_host": "m701.music.126.net",
+              "http_status": 206,
+              "content_type": "audio/mpeg; charset=UTF-8",
+              "audio_verified": true,
+              "prefix_hex": "49443304000000000023545353450000"
+            },
+            {
+              "title": "晴天",
+              "artist": "Lucky小爱",
+              "resolved_host": "m801.music.126.net",
+              "http_status": 206,
+              "content_type": "audio/mpeg; charset=UTF-8",
+              "audio_verified": true,
+              "prefix_hex": "49443304000000000023545353450000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 538,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 441,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 693,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 173,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 405,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 136,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 367,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 39,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 413,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 36,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 291,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 612,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 48,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 369,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 33,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 352,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 55,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 365,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 38,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        }
+      ],
+      "desktop": {
+        "provider": "netease",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天 (原唱 周杰伦)",
+            "artist": "RyaVocal",
+            "resolved_host": "m701.music.126.net",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg; charset=UTF-8",
+            "audio_verified": true,
+            "prefix_hex": "49443304000000000023545353450000"
+          },
+          {
+            "title": "晴天",
+            "artist": "Lucky小爱",
+            "resolved_host": "m801.music.126.net",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg; charset=UTF-8",
+            "audio_verified": true,
+            "prefix_hex": "49443304000000000023545353450000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "gdstudio-netease",
+      "availability": "offline",
+      "note": "搜索接口返回 401，暂时无法访问。",
+      "before": {
+        "web": {
+          "passed": 0,
+          "attempted": 2,
+          "failures": [
+            {
+              "name": "search",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "GD音乐台返回异常状态（401），请稍后重试"
+            },
+            {
+              "name": "search",
+              "query": "陈奕迅",
+              "failureClass": "blocked",
+              "error": "GD音乐台返回异常状态（401），请稍后重试"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "gdstudio-netease",
+          "query": "晴天",
+          "search_count": 0,
+          "samples": [],
+          "error": "ValueError: GD音乐台返回异常状态（401），请稍后重试"
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1499,
+          "error": "GD音乐台返回异常状态（401），请稍后重试",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 617,
+          "error": "GD音乐台返回异常状态（401），请稍后重试",
+          "failureClass": "blocked"
+        }
+      ],
+      "desktop": {
+        "provider": "gdstudio-netease",
+        "query": "晴天",
+        "search_count": 0,
+        "samples": [],
+        "error": "ValueError: GD音乐台返回异常状态（401），请稍后重试"
+      },
+      "offlineSearch": {
+        "status": 422,
+        "error": "该渠道暂不可用。搜索接口返回 401，暂时无法访问。"
+      }
+    },
+    {
+      "provider": "at38-netease",
+      "availability": "available",
+      "before": {
+        "web": {
+          "passed": 19,
+          "attempted": 19,
+          "failures": []
+        },
+        "desktop": {
+          "provider": "at38-netease",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天 (原唱 周杰伦)",
+              "artist": "RyaVocal",
+              "resolved_host": "m701.music.126.net",
+              "http_status": 206,
+              "content_type": "audio/mpeg; charset=UTF-8",
+              "audio_verified": true,
+              "prefix_hex": "49443304000000000023545353450000"
+            },
+            {
+              "title": "晴天",
+              "artist": "Lucky小爱",
+              "resolved_host": "m801.music.126.net",
+              "http_status": 206,
+              "content_type": "audio/mpeg; charset=UTF-8",
+              "audio_verified": true,
+              "prefix_hex": "49443304000000000023545353450000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1029,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 390,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1460,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 33,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2372,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 29,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 984,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 48,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 873,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 35,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 462,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 884,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 66,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1519,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 34,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 917,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 54,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 816,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 49,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        }
+      ],
+      "desktop": {
+        "provider": "at38-netease",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天 (原唱 周杰伦)",
+            "artist": "RyaVocal",
+            "resolved_host": "m701.music.126.net",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg; charset=UTF-8",
+            "audio_verified": true,
+            "prefix_hex": "49443304000000000023545353450000"
+          },
+          {
+            "title": "晴天",
+            "artist": "Lucky小爱",
+            "resolved_host": "m801.music.126.net",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg; charset=UTF-8",
+            "audio_verified": true,
+            "prefix_hex": "49443304000000000023545353450000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "jianbin-netease",
+      "availability": "unstable",
+      "note": "源站偶尔限制解析请求（429），请稍后重试。",
+      "before": {
+        "web": {
+          "passed": 19,
+          "attempted": 19,
+          "failures": []
+        },
+        "desktop": {
+          "provider": "jianbin-netease",
+          "query": "晴天",
+          "search_count": 10,
+          "samples": [
+            {
+              "title": "晴天 (原唱 周杰伦)",
+              "artist": "RyaVocal",
+              "resolved_host": "m701.music.126.net",
+              "http_status": 206,
+              "content_type": "audio/mpeg; charset=UTF-8",
+              "audio_verified": true,
+              "prefix_hex": "49443304000000000023545353450000"
+            },
+            {
+              "title": "晴天",
+              "artist": "Lucky小爱",
+              "resolved_host": "m801.music.126.net",
+              "http_status": 206,
+              "content_type": "audio/mpeg; charset=UTF-8",
+              "audio_verified": true,
+              "prefix_hex": "49443304000000000023545353450000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1790,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 152,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1508,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 45,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1635,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (原唱 周杰伦)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 47,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1521,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 35,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1561,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 35,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1062,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1517,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 45,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1499,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 94,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2273,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 37,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1992,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        }
+      ],
+      "desktop": {
+        "provider": "jianbin-netease",
+        "query": "晴天",
+        "search_count": 10,
+        "samples": [
+          {
+            "title": "晴天 (原唱 周杰伦)",
+            "artist": "RyaVocal",
+            "resolved_host": "m701.music.126.net",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg; charset=UTF-8",
+            "audio_verified": true,
+            "prefix_hex": "49443304000000000023545353450000"
+          },
+          {
+            "title": "晴天",
+            "artist": "Lucky小爱",
+            "resolved_host": "m801.music.126.net",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg; charset=UTF-8",
+            "audio_verified": true,
+            "prefix_hex": "49443304000000000023545353450000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "qq",
+      "availability": "unstable",
+      "note": "部分歌曲未返回可用音频地址，搜索偶尔要求登录。",
+      "before": {
+        "web": {
+          "passed": 15,
+          "attempted": 17,
+          "failures": [
+            {
+              "name": "url",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "Failed to get play url"
+            },
+            {
+              "name": "download",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "Failed to get play url"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "qq",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "ws.stream.qqmusic.qq.com",
+              "http_status": 206,
+              "content_type": "audio/x-ogg",
+              "audio_verified": true,
+              "prefix_hex": "664c6143000000221000100000028a00"
+            },
+            {
+              "title": "晴天",
+              "artist": "Lucky小爱",
+              "resolved_host": "ws.stream.qqmusic.qq.com",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000055544954320000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 526,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 321,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 438,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 109,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 425,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 148,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 452,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 38,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 482,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 45,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 605,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1289,
+          "error": "VKeys 未提供可用的音频地址，请尝试其他歌曲或渠道",
+          "failureClass": "empty"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 4704,
+          "error": "VKeys 未提供可用的音频地址，请尝试其他歌曲或渠道",
+          "failureClass": "empty"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 543,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 121,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 536,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 134,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        }
+      ],
+      "desktop": {
+        "provider": "qq",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "ws.stream.qqmusic.qq.com",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/x-ogg",
+            "audio_verified": true,
+            "prefix_hex": "664c6143000000221000100000028a00"
+          },
+          {
+            "title": "晴天",
+            "artist": "Lucky小爱",
+            "resolved_host": "ws.stream.qqmusic.qq.com",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000055544954320000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "at38-qq",
+      "availability": "available",
+      "before": {
+        "web": {
+          "passed": 19,
+          "attempted": 19,
+          "failures": []
+        },
+        "desktop": {
+          "provider": "at38-qq",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "aqqmusic.tc.qq.com",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000037544954320000"
+            },
+            {
+              "title": "晴",
+              "artist": "汪苏泷",
+              "resolved_host": "aqqmusic.tc.qq.com",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000037544954320000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 816,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 310,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1497,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 157,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2046,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 46,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 6433,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 164,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 834,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 39,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 448,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 4753,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 135,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 907,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 50,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1657,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 177,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 979,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 45,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        }
+      ],
+      "desktop": {
+        "provider": "at38-qq",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "aqqmusic.tc.qq.com",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000037544954320000"
+          },
+          {
+            "title": "晴",
+            "artist": "汪苏泷",
+            "resolved_host": "aqqmusic.tc.qq.com",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000037544954320000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "jianbin-qq",
+      "availability": "unstable",
+      "note": "源站偶尔限制解析请求（429），请稍后重试。",
+      "before": {
+        "web": {
+          "passed": 19,
+          "attempted": 19,
+          "failures": []
+        },
+        "desktop": {
+          "provider": "jianbin-qq",
+          "query": "晴天",
+          "search_count": 10,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "aqqmusic.tc.qq.com",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000037544954320000"
+            },
+            {
+              "title": "晴天 (深情版)",
+              "artist": "Lucky小爱",
+              "resolved_host": "aqqmusic.tc.qq.com",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000055544954320000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1522,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 432,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2298,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 157,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1474,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 40,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1459,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 44,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1678,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 49,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 991,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2246,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 47,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1778,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "葡萄成熟时",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 45,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2232,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2087,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        }
+      ],
+      "desktop": {
+        "provider": "jianbin-qq",
+        "query": "晴天",
+        "search_count": 10,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "aqqmusic.tc.qq.com",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000037544954320000"
+          },
+          {
+            "title": "晴天 (深情版)",
+            "artist": "Lucky小爱",
+            "error": "ProviderNetworkError: 请求过于频繁，请稍后重试"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "jianbin-kugou",
+      "availability": "unstable",
+      "note": "部分歌曲解析超时或被限流，请稍后重试。",
+      "before": {
+        "web": {
+          "passed": 13,
+          "attempted": 16,
+          "failures": [
+            {
+              "name": "url",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "周杰伦 晴天",
+              "failureClass": "timeout",
+              "error": "The operation was aborted due to timeout"
+            },
+            {
+              "name": "download",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "jianbin-kugou",
+          "query": "晴天",
+          "search_count": 10,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "fsandroid.kugou.com",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000037544954320000"
+            },
+            {
+              "title": "晴天",
+              "artist": "蓝心羽",
+              "error": "ValueError: JBSou play session was not accepted"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1591,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 133,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1940,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2093,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 154,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 12983,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1978,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 950,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1975,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2456,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2034,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2131,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        }
+      ],
+      "desktop": {
+        "provider": "jianbin-kugou",
+        "query": "晴天",
+        "search_count": 10,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "fsandroid.kugou.com",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000037544954320000"
+          },
+          {
+            "title": "晴天",
+            "artist": "蓝心羽",
+            "error": "ValueError: JBSou play session was not accepted"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "kugou",
+      "availability": "offline",
+      "note": "可以搜索，但解析服务未能返回可下载的音频。",
+      "before": {
+        "web": {
+          "passed": 3,
+          "attempted": 11,
+          "failures": [
+            {
+              "name": "url",
+              "query": "周杰伦 晴天",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "周杰伦 晴天",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "url",
+              "query": "周杰伦 晴天",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "周杰伦 晴天",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "url",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "url",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "kugou",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "error": "ProviderNetworkError: 安全连接失败，请稍后重试"
+            },
+            {
+              "title": "晴天",
+              "artist": "蓝心羽",
+              "error": "ProviderNetworkError: 安全连接失败，请稍后重试"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 360,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 143,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 15,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 52,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 7,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天 (Live)",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 35,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 397,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 14,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "最佳损友",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 57,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 7,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 33,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        }
+      ],
+      "desktop": {
+        "provider": "kugou",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "error": "ProviderNetworkError: 安全连接失败，请稍后重试"
+          },
+          {
+            "title": "晴天",
+            "artist": "蓝心羽",
+            "error": "ProviderNetworkError: 安全连接失败，请稍后重试"
+          }
+        ]
+      },
+      "offlineSearch": {
+        "status": 422,
+        "error": "该渠道暂不可用。可以搜索，但解析服务未能返回可下载的音频。"
+      }
+    },
+    {
+      "provider": "bodian",
+      "availability": "available",
+      "before": {
+        "web": {
+          "passed": 19,
+          "attempted": 19,
+          "failures": []
+        },
+        "desktop": {
+          "provider": "bodian",
+          "query": "晴天",
+          "search_count": 10,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "car-er.kuwo.cn",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000037544954320000"
+            },
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "car-lw.kuwo.cn",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "4944330300000000004d544954320000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 245,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 137,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 234,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 91,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 227,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 131,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天+告白气球",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 292,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天+告白气球",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 65,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mp4"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天+告白气球",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 265,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天+告白气球",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 36,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mp4"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 227,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "孤勇者",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 248,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "孤勇者",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 59,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "孤勇者",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 266,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "孤勇者",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 55,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "十年",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 283,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "十年",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 71,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "十年",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 231,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "十年",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 42,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/flac"
+        }
+      ],
+      "desktop": {
+        "provider": "bodian",
+        "query": "晴天",
+        "search_count": 10,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "car-er.kuwo.cn",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000037544954320000"
+          },
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "car-lw.kuwo.cn",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "4944330300000000004d544954320000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "qqmp3",
+      "availability": "unstable",
+      "note": "可以播放和下载，但部分歌曲缺少歌词。",
+      "before": {
+        "web": {
+          "passed": 18,
+          "attempted": 19,
+          "failures": [
+            {
+              "name": "lyric",
+              "query": "周杰伦 晴天",
+              "failureClass": "empty",
+              "error": "Empty lyrics"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "qqmp3",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "心静的大守",
+              "resolved_host": "car-er.kuwo.cn",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "4944330300000000003d544954320000"
+            },
+            {
+              "title": "晴天",
+              "artist": "张信哲",
+              "resolved_host": "car-er.kuwo.cn",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "4944330300000000003b544954320000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1292,
+          "error": null,
+          "failureClass": null,
+          "count": 5
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 200,
+          "latencyMs": 479,
+          "error": "Empty lyrics",
+          "failureClass": "empty"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 617,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 41,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 621,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 43,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 595,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 198,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mp4"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 898,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 176,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mp4"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1501,
+          "error": null,
+          "failureClass": null,
+          "count": 20
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "时代曲",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 714,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "时代曲",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 143,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "时代曲",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 708,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "时代曲",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 53,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "当心中有恋爱感觉",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 595,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url-audio",
+          "query": "陈奕迅",
+          "title": "当心中有恋爱感觉",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 44,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "当心中有恋爱感觉",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 647,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "download-audio",
+          "query": "陈奕迅",
+          "title": "当心中有恋爱感觉",
+          "ok": true,
+          "status": 206,
+          "latencyMs": 42,
+          "error": null,
+          "failureClass": null,
+          "bytesRead": 4096,
+          "mime": "audio/mpeg"
+        }
+      ],
+      "desktop": {
+        "provider": "qqmp3",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "心静的大守",
+            "resolved_host": "car-er.kuwo.cn",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "4944330300000000003d544954320000"
+          },
+          {
+            "title": "晴天",
+            "artist": "张信哲",
+            "resolved_host": "car-er.kuwo.cn",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "4944330300000000003b544954320000"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "jianbin-kuwo",
+      "availability": "unstable",
+      "note": "部分请求被限流或返回无效音频，请稍后重试。",
+      "before": {
+        "web": {
+          "passed": 17,
+          "attempted": 18,
+          "failures": [
+            {
+              "name": "url",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "jianbin-kuwo",
+          "query": "晴天",
+          "search_count": 10,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "kw-er.kuwo.cn",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "49443303000000000037544954320000"
+            },
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "resolved_host": "kw-lw.kuwo.cn",
+              "http_status": 206,
+              "content_type": "audio/mpeg",
+              "audio_verified": true,
+              "prefix_hex": "4944330300000000004d544954320000"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2003,
+          "error": null,
+          "failureClass": null,
+          "count": 10
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 176,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1987,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1979,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天+告白气球",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2131,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天+告白气球",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2040,
+          "error": "第三方渠道返回异常状态（429），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 5469,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        }
+      ],
+      "desktop": {
+        "provider": "jianbin-kuwo",
+        "query": "晴天",
+        "search_count": 10,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "resolved_host": "kw-er.kuwo.cn",
+            "delivery": "audio",
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "audio_verified": true,
+            "prefix_hex": "49443303000000000037544954320000"
+          },
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "error": "ProviderNetworkError: 请求过于频繁，请稍后重试"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "gequhai",
+      "availability": "offline",
+      "note": "可以搜索，但音频解析请求被源站拒绝（403）。",
+      "before": {
+        "web": {
+          "passed": 3,
+          "attempted": 11,
+          "failures": [
+            {
+              "name": "url",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "url",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "周杰伦 晴天",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "url",
+              "query": "陈奕迅",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "陈奕迅",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "url",
+              "query": "陈奕迅",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            },
+            {
+              "name": "download",
+              "query": "陈奕迅",
+              "failureClass": "blocked",
+              "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "gequhai",
+          "query": "晴天",
+          "search_count": 5,
+          "samples": [
+            {
+              "title": "晴天",
+              "artist": "周杰伦",
+              "error": "ProviderNetworkError: 服务拒绝访问，请稍后重试"
+            },
+            {
+              "title": "像晴天像雨天",
+              "artist": "汪苏泷",
+              "error": "ProviderNetworkError: 服务拒绝访问，请稍后重试"
+            }
+          ]
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 2815,
+          "error": null,
+          "failureClass": null,
+          "count": 15
+        },
+        {
+          "name": "lyric",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 1032,
+          "error": null,
+          "failureClass": null
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1847,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2206,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "url",
+          "query": "周杰伦 晴天",
+          "title": "菊花台+安静+晴天+上海一九四三+浪漫手机+暗号+听妈妈的话+星晴+简单爱",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1914,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "周杰伦 晴天",
+          "title": "菊花台+安静+晴天+上海一九四三+浪漫手机+暗号+听妈妈的话+星晴+简单爱",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1919,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": true,
+          "status": 200,
+          "latencyMs": 968,
+          "error": null,
+          "failureClass": null,
+          "count": 15
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1981,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "富士山下",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 1948,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "url",
+          "query": "陈奕迅",
+          "title": "十年",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2176,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        },
+        {
+          "name": "download",
+          "query": "陈奕迅",
+          "title": "十年",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 2048,
+          "error": "第三方渠道返回异常状态（403），请稍后重试或切换渠道",
+          "failureClass": "blocked"
+        }
+      ],
+      "desktop": {
+        "provider": "gequhai",
+        "query": "晴天",
+        "search_count": 5,
+        "samples": [
+          {
+            "title": "晴天",
+            "artist": "周杰伦",
+            "error": "ProviderNetworkError: 服务拒绝访问，请稍后重试"
+          },
+          {
+            "title": "像晴天像雨天",
+            "artist": "汪苏泷",
+            "error": "ProviderNetworkError: 服务拒绝访问，请稍后重试"
+          }
+        ]
+      },
+      "offlineSearch": {
+        "status": 422,
+        "error": "该渠道暂不可用。可以搜索，但音频解析请求被源站拒绝（403）。"
+      }
+    },
+    {
+      "provider": "gequke",
+      "availability": "offline",
+      "note": "搜索服务返回 502，暂时无法获取歌曲。",
+      "before": {
+        "web": {
+          "passed": 0,
+          "attempted": 2,
+          "failures": [
+            {
+              "name": "search",
+              "query": "周杰伦 晴天",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            },
+            {
+              "name": "search",
+              "query": "陈奕迅",
+              "failureClass": "http",
+              "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "gequke",
+          "query": "晴天",
+          "search_count": 0,
+          "samples": [],
+          "error": "ValueError: 歌曲客请求失败或超时，请稍后重试"
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 458,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 443,
+          "error": "第三方渠道返回异常状态（502），请稍后重试或切换渠道",
+          "failureClass": "http"
+        }
+      ],
+      "desktop": {
+        "provider": "gequke",
+        "query": "晴天",
+        "search_count": 0,
+        "samples": [],
+        "error": "ValueError: 歌曲客请求失败或超时，请稍后重试"
+      },
+      "offlineSearch": {
+        "status": 422,
+        "error": "该渠道暂不可用。搜索服务返回 502，暂时无法获取歌曲。"
+      }
+    },
+    {
+      "provider": "livepoo",
+      "availability": "offline",
+      "note": "原站已改为软件目录，未找到音乐搜索或网盘入口。",
+      "before": {
+        "web": {
+          "passed": 0,
+          "attempted": 2,
+          "failures": [
+            {
+              "name": "search",
+              "query": "周杰伦 晴天",
+              "failureClass": "empty",
+              "error": "Empty results"
+            },
+            {
+              "name": "search",
+              "query": "陈奕迅",
+              "failureClass": "empty",
+              "error": "Empty results"
+            }
+          ]
+        },
+        "desktop": {
+          "provider": "livepoo",
+          "query": "晴天",
+          "search_count": 0,
+          "samples": []
+        }
+      },
+      "web": [
+        {
+          "name": "search",
+          "query": "周杰伦 晴天",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 454,
+          "error": "力音搜索页面结构已变更，暂时无法获取歌曲",
+          "failureClass": "schema-changed"
+        },
+        {
+          "name": "search",
+          "query": "陈奕迅",
+          "ok": false,
+          "status": 502,
+          "latencyMs": 460,
+          "error": "力音搜索页面结构已变更，暂时无法获取歌曲",
+          "failureClass": "schema-changed"
+        }
+      ],
+      "desktop": {
+        "provider": "livepoo",
+        "query": "晴天",
+        "search_count": 0,
+        "samples": [],
+        "error": "ValueError: 力音搜索页面结构已变更，暂时无法获取歌曲"
+      },
+      "offlineSearch": {
+        "status": 422,
+        "error": "该渠道暂不可用。原站已改为软件目录，未找到音乐搜索或网盘入口。"
+      }
+    }
+  ]
+}

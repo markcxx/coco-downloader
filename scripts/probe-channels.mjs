@@ -1,0 +1,107 @@
+import { parseArgs } from 'node:util';
+import { writeFile } from 'node:fs/promises';
+import { MUSIC_PLATFORMS } from '../src/lib/music-channels.ts';
+
+import { audioMimeFromSignature } from '../src/lib/audio-signature.ts';
+
+const { values } = parseArgs({ options: {
+  base: { type: 'string', default: 'http://localhost:3000' },
+  output: { type: 'string' },
+} });
+const queries = ['周杰伦 晴天', '陈奕迅'];
+
+function classify(message, status) {
+  if (/timeout|timed out|超时/i.test(message)) return 'timeout';
+  if (/ENOTFOUND|EAI_AGAIN|DNS|域名解析/i.test(message)) return 'dns';
+  if (/签名|signature/i.test(message)) return 'signature';
+  if ([401, 403, 429, 451].includes(status) || /\b(401|403|429|451)\b|forbidden|验证码|拒绝访问|过于频繁|要求登录|拦截/i.test(message)) return 'blocked';
+  if (/empty|暂无|为空|未提供可用的音频地址|Failed to get play url/i.test(message)) return 'empty';
+  if (/schema|json|magic|non-audio|页面结构|响应结构|未返回有效数据/i.test(message)) return 'schema-changed';
+  return 'http';
+}
+
+async function prefix(response) {
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (size < 4096) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunk = value.subarray(0, 4096 - size);
+      chunks.push(chunk);
+      size += chunk.length;
+    }
+  } finally { await reader.cancel(); }
+  const data = Buffer.concat(chunks);
+  const mime = audioMimeFromSignature(data);
+  if (!mime) throw Error('Unknown audio magic (' + data.subarray(0, 12).toString('hex') + ')');
+  return { bytesRead: size, mime };
+}
+
+async function probe(provider) {
+  const steps = [];
+  async function step(name, url, validate, detail) {
+    const started = Date.now();
+    const entry = { name, ...detail, ok: false, status: null, latencyMs: 0, error: null, failureClass: null };
+    steps.push(entry);
+    try {
+      const audio = name.endsWith('-audio');
+      const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: audio ? { Range: 'bytes=0-4095' } : {} });
+      entry.status = response.status;
+      if (audio && !response.ok) { await response.body?.cancel(); throw Error('HTTP ' + response.status); }
+      const data = audio ? await prefix(response) : await response.json();
+      if (!response.ok) throw Error(data.error || 'HTTP ' + response.status);
+      validate(data);
+      if (audio) Object.assign(entry, data);
+      if (name === 'search') entry.count = data.items.length;
+      entry.ok = true;
+      return data;
+    } catch (error) {
+      entry.error = [error.message, error.cause?.code].filter(Boolean).join(' ');
+      entry.failureClass = classify(entry.error, entry.status);
+    } finally { entry.latencyMs = Date.now() - started; }
+  }
+  function api(route, params) {
+    return new URL('/api/' + route + '?' + new URLSearchParams({ provider, ...params }), values.base);
+  }
+  let checkedLyric = false;
+  for (const query of queries) {
+    const result = await step('search', api('search', { q: query }), data => {
+      if (!Array.isArray(data.items)) throw Error('Invalid items schema');
+      if (!data.items.length) throw Error('Empty results');
+      if (data.items.slice(0, 2).some(item => !item?.id || !item.title || item.provider !== provider)) {
+        throw Error('Invalid search item schema');
+      }
+    }, { query });
+    for (const item of result?.items.slice(0, 2) || []) {
+      const detail = { query, title: item.title };
+      const params = { id: item.id };
+      if (item.extra !== undefined) params.extra = JSON.stringify(item.extra);
+      if (!checkedLyric) {
+        checkedLyric = true;
+        await step('lyric', api('lyric', params), data => {
+          if (!data.lrc && !data.lines?.length) throw Error('Empty lyrics');
+        }, detail);
+      }
+      for (const route of ['url', 'download']) {
+        const info = await step(route, api(route, route === 'url' ? { ...params, extra: JSON.stringify({ ...item.extra, usage: 'playback' }) } : params), data => {
+          if (typeof data.url !== 'string' || !data.url) throw Error('Empty URL');
+          if (!/^https?:\/\//i.test(data.url)) throw Error('Invalid URL schema');
+        }, detail);
+        if (info && info.delivery !== 'source-page') await step(route + '-audio', info.url, () => {}, detail);
+      }
+    }
+  }
+  return { provider, steps };
+}
+
+const channels = MUSIC_PLATFORMS.flatMap(platform => platform.channels);
+const results = [];
+const queue = [...channels];
+await Promise.all(Array.from({ length: 4 }, async () => {
+  while (queue.length) results.push(await probe(queue.shift().id));
+}));
+const json = JSON.stringify(results.sort((a, b) => a.provider.localeCompare(b.provider)), null, 2) + '\n';
+if (values.output) await writeFile(values.output, json);
+else process.stdout.write(json);
