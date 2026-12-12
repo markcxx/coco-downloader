@@ -10,18 +10,24 @@ type FilePage = {
     descriptionurl?: string; extmetadata?: Record<string, { value?: string }> }>;
 };
 
+type SearchResponse = {
+  error?: { info: string };
+  query?: { pages: FilePage[] };
+  continue?: { gsroffset?: number; sroffset?: number; continue?: string };
+};
+
 function plain(html?: string) {
   return html ? cheerio.load(html, {}, false).text().trim() : '';
 }
 
-async function pages(params: Record<string, string | number>) {
-  const { data } = await axios.get<{ error?: { info: string }; query?: { pages: FilePage[] } }>(api, {
+async function searchFiles(params: Record<string, string | number>) {
+  const { data } = await axios.get<SearchResponse>(api, {
     params: { action: 'query', format: 'json', formatversion: 2, prop: 'videoinfo', viprop: 'url|size|mime|extmetadata',
       viextmetadatafilter: 'Artist|ObjectName|LicenseShortName|LicenseUrl|Collection', ...params },
     headers: { 'User-Agent': 'CoCo-Downloader/0.2 (https://github.com/markcxx/coco-downloader)' }, timeout: 15000,
   });
   if (data.error) throw new Error(data.error.info);
-  return data.query?.pages || [];
+  return data;
 }
 
 function originalFile(value: string) {
@@ -43,9 +49,13 @@ export class CommonsProvider implements MusicProvider {
   name = 'commons';
 
   async search(query: string, limit = 20, offset = 0): Promise<MusicItem[]> {
-    const found = await pages({ generator: 'search', gsrsearch: query + ' filetype:audio', gsrnamespace: 6,
-      gsrlimit: limit, gsroffset: offset });
-    return found.sort((a, b) => (a.index || 0) - (b.index || 0)).flatMap(page => {
+    return (await this.searchPage(query, limit, offset)).items;
+  }
+
+  async searchPage(query: string, limit = 20, offset = 0, continuation?: string) {
+    const data = await searchFiles({ generator: 'search', gsrsearch: query + ' filetype:audio', gsrnamespace: 6,
+      gsrlimit: limit, gsroffset: offset, ...(continuation ? { continue: continuation } : {}) });
+    const items = (data.query?.pages || []).sort((a, b) => (a.index || 0) - (b.index || 0)).flatMap(page => {
       const file = audio(page);
       if (!file) return [];
       const meta = file.info.extmetadata || {};
@@ -54,6 +64,9 @@ export class CommonsProvider implements MusicProvider {
         duration: formatSeconds(file.info.duration), provider: this.name, extra: { selectedFormat: file.type,
           sourcePage: file.info.descriptionurl, license: plain(meta.LicenseShortName?.value), licenseUrl: meta.LicenseUrl?.value } }];
     });
+    const next = data.continue?.gsroffset ?? data.continue?.sroffset;
+    const nextOffset = typeof next === 'number' && Number.isSafeInteger(next) && next > offset ? next : null;
+    return { items, nextOffset, continuation: data.continue?.continue };
   }
 
   async getPlayInfo(id: string) {
