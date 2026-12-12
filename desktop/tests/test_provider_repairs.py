@@ -6,6 +6,8 @@ from app.models.music import PlayInfo
 import unittest
 from unittest.mock import Mock, patch
 
+from requests import HTTPError, Response
+from app.services.providers.jianbin import JianbinProvider
 from app.services.providers.jianbin_session import initialize_session
 from app.services.providers.qqmp3 import QQMp3Provider
 
@@ -84,6 +86,28 @@ class ProviderRepairTests(unittest.TestCase):
         ):
             with self.assertRaises(ProviderNetworkError):
                 provider.get_play_info("1")
+
+    def test_restricted_resolvers(self):
+        qq = QQProvider()
+        qq._http = Mock()
+        qq._http.get_json.return_value = {"code": 110001}
+        with self.assertRaisesRegex(ValueError, "账户受限"):
+            qq.get_play_info("mid")
+        qq._http.get_json.assert_called_once()
+
+        jianbin = JianbinProvider("jianbin-kugou", "kugou")
+        response = Response()
+        response.status_code = 429
+        jianbin._http = Mock()
+        jianbin._http.head_final_url.side_effect = HTTPError(response=response)
+        with patch.object(jianbin, "_bootstrap_session") as session, self.assertRaises(HTTPError):
+            jianbin.get_play_info("https://www.jbsou.cn/song")
+        session.assert_called_once()
+
+    def test_alternate_qqmp3_lyric(self):
+        provider = QQMp3Provider()
+        with patch.object(provider, "_get_detail", return_value={"code": 200, "lrc": "[00:02]歌词"}):
+            self.assertEqual(provider.get_lyric("50").lines[0].time, 2)
 
 
 if __name__ == "__main__":

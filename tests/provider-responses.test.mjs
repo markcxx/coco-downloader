@@ -5,8 +5,9 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import * as cheerio from 'cheerio';
 
-function loadProvider(name, axios) {
+function loadProvider(name, axios, dependencies = {}) {
   const context = { exports: {}, URL, console: { error() {} }, require(id) {
+    if (id in dependencies) return dependencies[id];
     if (id === '@/lib/lyrics/kuwo') {
       const contextWithLyrics = { ...context, exports: {} };
       vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/lyrics/kuwo.ts', 'utf8'), {
@@ -54,4 +55,29 @@ test('QQMP3 parses its embedded lyrics and omits upstream failure placeholders',
   assert.equal(result.lines[0].text, '示例');
   lrc = '歌词获取失败';
   assert.equal((await provider.getLyric('50')).lrc, '');
+});
+
+test('QQ reports an upstream account restriction without repeating the same request at every quality', async () => {
+  let calls = 0;
+  const { QQProvider } = loadProvider('qq', { async get() { calls++; return { data: { code: 110001 } }; } });
+  await assert.rejects(new QQProvider().getPlayInfo('song'), /账户受限/);
+  assert.equal(calls, 1);
+});
+
+test('Jianbin preserves rate limiting without immediately opening another session', async () => {
+  const error = Object.assign(new Error('rate limit'), { response: { status: 429 } });
+  let sessions = 0;
+  const { JianbinProvider } = loadProvider('jianbin', { isAxiosError: () => true }, {
+    '@/lib/providers/jbsou-session': { createJbsouSession: async () => { sessions++; return 'visit'; } },
+    '@/lib/providers/audio-link': { validateAudioLink: async () => { throw error; } },
+  });
+  await assert.rejects(new JianbinProvider('jianbin-kuwo', 'kuwo').getPlayInfo('https://www.jbsou.cn/song'), /rate limit/);
+  assert.equal(sessions, 1);
+});
+
+test('QQMP3 reads the alternate top-level lyric when the nested field is a placeholder', async () => {
+  const { QQMp3Provider } = loadProvider('qqmp3', { get: async () => ({ data: {
+    code: 200, data: { lrc: '歌词获取失败' }, lrc: '[00:02]第二行',
+  } }) });
+  assert.equal((await new QQMp3Provider().getLyric('50')).lines[0].time, 2);
 });

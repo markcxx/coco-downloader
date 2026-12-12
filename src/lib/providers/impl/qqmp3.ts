@@ -43,6 +43,7 @@ interface SearchResponseItem {
 }
 
 interface DetailResponse {
+  lrc?: string;
   code: number;
   data: {
     lrc: string;
@@ -103,8 +104,8 @@ export class QQMp3Provider implements MusicProvider {
       try {
         const detail = await fetchDetail(base, id);
         if (detail.code !== 200) throw new Error(detail.msg || '歌词请求失败');
-        const raw = detail.data?.lrc;
-        const lrc = typeof raw === 'string' && raw.trim() !== '歌词获取失败' ? raw.trim() : '';
+        const lrc = [detail.data?.lrc, detail.lrc].find(value =>
+          typeof value === 'string' && value.trim() && value.trim() !== '歌词获取失败')?.trim() || '';
         return { songid: id, provider: this.name, lrc, lines: parseLyricLines(lrc) };
       } catch (error) {
         lastError = error;

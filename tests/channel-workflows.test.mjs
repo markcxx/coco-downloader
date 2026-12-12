@@ -80,3 +80,9 @@ test('pagination preserves the first item for each ID across and within pages', 
   const next = { ...song, id: '2' };
   assert.deepEqual(mergePage([song], [{ ...song, title: 'again' }, next, next]), [song, next]);
 });
+
+test('sampled Jianbin Kuwo ADTS audio is recognized by the channel probe', async () => {
+  const { audioMimeFromSignature } = await import('../src/lib/audio-signature.ts');
+  assert.equal(audioMimeFromSignature(Buffer.from('fff1504011627401402280a3', 'hex')), 'audio/aac');
+  assert.equal(audioMimeFromSignature(Buffer.from('fff15040000274', 'hex')), undefined);
+});
