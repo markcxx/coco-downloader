@@ -223,6 +223,8 @@ class QQOfficialProvider(MusicProvider):
                 params={"mid": song_id, "quality": quality},
                 timeout=REQUEST_TIMEOUT,
             )
+            if isinstance(data, dict) and data.get("code") == 110001:
+                raise ValueError("VKeys 解析账户受限，此歌曲暂时无法获取音频")
             if not isinstance(data, dict) or data.get("code") not in {0, 200}:
                 continue
             payload = data.get("data", {})

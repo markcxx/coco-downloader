@@ -4,6 +4,8 @@ from .kugou import KugouProvider
 from .bodian import BodianProvider
 # coding: utf-8
 from .base import MusicProvider
+from .commons import CommonsProvider
+from .audius import AudiusProvider
 from .at38 import At38Provider
 from .gequhai import GequhaiProvider
 from .gequke import GequkeProvider
@@ -14,6 +16,8 @@ from .qqmp3 import QQMp3Provider
 from app.services.channels import DEFAULT_CHANNEL_ID, MUSIC_PLATFORMS
 
 PROVIDERS: dict[str, MusicProvider] = {
+    "commons": CommonsProvider(),
+    "audius": AudiusProvider(),
     "netease": NeteaseOfficialProvider(),
     "qq": QQProvider(),
     "kugou": KugouProvider(),

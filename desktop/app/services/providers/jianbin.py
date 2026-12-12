@@ -121,6 +121,9 @@ class JianbinProvider(MusicProvider):
                     raise ValueError("JBSou play session was not accepted")
                 return final_url
             except (ProviderNetworkError, RequestException, ValueError) as error:
+                cause = error.__cause__ if isinstance(error, ProviderNetworkError) else error
+                if getattr(getattr(cause, "response", None), "status_code", None) == 429:
+                    raise
                 last_error = error
                 LOGGER.warning("Jianbin play url resolve attempt failed", exc_info=True)
         if last_error:

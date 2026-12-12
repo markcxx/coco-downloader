@@ -26,6 +26,7 @@ class ChannelMenuButton(DropDownPushButton):
             submenu = RoundMenu(platform.name, self)
             if not platform.channels:
                 action = Action("暂无可用渠道", submenu)
+                action.setToolTip(platform.unavailable_reason)
                 action.setEnabled(False)
                 submenu.addAction(action)
             for channel in platform.channels:
@@ -168,6 +169,8 @@ class SearchCard(SimpleCardWidget):
     def _on_platform_changed(self, platform: str) -> None:
         provider_id = self.platformComboBox.currentData()
         hints = {
+            "audius": "仅显示作者已开放免费下载的曲目。此接口不提供歌词。",
+            "commons": "下载共享资源音频原件，请遵循文件页的许可。此接口不提供歌词。",
             "livepoo": "力音当前提供网盘入口，需前往源站保存；不支持试听或批量下载。",
             "gequhai": "搜索歌曲海曲库，客户端支持直接下载和批量下载。",
         }

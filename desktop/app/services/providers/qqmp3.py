@@ -95,10 +95,12 @@ class QQMp3Provider(MusicProvider):
         for base_url in API_BASE_URLS:
             try:
                 data = self._get_detail(base_url, song_id)
-                if data.get("code") != 200 or not isinstance(data.get("data"), dict):
+                if data.get("code") != 200:
                     raise ValueError("歌词请求失败")
-                raw = data["data"].get("lrc")
-                lrc = raw.strip() if isinstance(raw, str) and raw.strip() != "歌词获取失败" else ""
+                payload = data.get("data")
+                candidates = (payload.get("lrc") if isinstance(payload, dict) else None, data.get("lrc"))
+                lrc = next((v.strip() for v in candidates if isinstance(v, str) and v.strip()
+                            and v.strip() != "歌词获取失败"), "")
                 return LyricData(song_id, self.name, parse_lrc_lines(lrc), lrc)
             except (ProviderNetworkError, RequestException, ValueError) as error:
                 last_error = error

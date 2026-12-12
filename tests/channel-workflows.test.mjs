@@ -80,3 +80,47 @@ test('pagination preserves the first item for each ID across and within pages', 
   const next = { ...song, id: '2' };
   assert.deepEqual(mergePage([song], [{ ...song, title: 'again' }, next, next]), [song, next]);
 });
+
+test('sampled Jianbin Kuwo ADTS audio is recognized by the channel probe', async () => {
+  const { audioMimeFromSignature } = await import('../src/lib/audio-signature.ts');
+  assert.equal(audioMimeFromSignature(Buffer.from('fff1504011627401402280a3', 'hex')), 'audio/aac');
+  assert.equal(audioMimeFromSignature(Buffer.from('fff15040000274', 'hex')), undefined);
+});
+
+test('open catalog downloads reserve a browser tab and navigate it to the resolved audio', async () => {
+  const { readFileSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const ts = (await import('typescript')).default;
+  const channels = await import('../src/lib/music-channels.ts');
+  const quality = await import('../src/lib/quality.ts');
+  const source = readFileSync('src/hooks/useDownloadManager.ts', 'utf8');
+  const code = ts.transpileModule(source, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText;
+  for (const provider of ['audius', 'commons']) {
+    const actions = [];
+    let tasks = [];
+    const destination = 'https://example.org/song.ogg';
+    const tab = { document: { body: {} }, location: { replace(url) { actions.push(url); } } };
+    const dependencies = {
+      react: { useEffect() {}, useRef: value => ({ current: value }),
+        useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}] },
+      antd: {}, '@/lib/music-channels': channels, '@/lib/quality': quality,
+      '@/lib/browser-download': {}, '@/lib/download-history': { isActiveDownload: () => false }, './download-queue': { createDownloadQueue },
+      '@/hooks/useDownloadTasks': { useDownloadTasks: () => [tasks, update => { tasks = update(tasks); }] },
+    };
+    const context = { exports: {}, require: id => dependencies[id], URLSearchParams, AbortSignal,
+      window: { open: () => { actions.push('open'); return tab; } },
+      fetch: async url => {
+        assert.equal(new URL(url, 'https://local').searchParams.get('provider'), provider);
+        actions.push('resolve');
+        return Response.json({ url: destination, type: 'ogg', delivery: 'audio' });
+      },
+    };
+    vm.runInNewContext(code, context);
+    await context.exports.useDownloadManager().requestDownload({ id: '123', provider, title: 'Song', artist: 'Singer' });
+    assert.deepEqual(actions, ['open', 'resolve', destination]);
+    assert.equal(tasks[0].status, 'handed-off');
+    assert.equal(tasks[0].fileName, 'Song.ogg');
+  }
+});

@@ -19,7 +19,7 @@ class SearchControlTests(unittest.TestCase):
         card = SearchCard()
         self.assertIsInstance(card.platformComboBox, DropDownPushButton)
         self.assertIsInstance(card.platformComboBox.menu(), RoundMenu)
-        self.assertEqual(len(card.platformComboBox._actions), 15)
+        self.assertEqual(len(card.platformComboBox._actions), 17)
         self.assertFalse(hasattr(card, "sourceComboBox"))
         self.assertFalse(hasattr(cfg, "searchSource"))
         card.deleteLater()

@@ -213,6 +213,7 @@ export class QQProvider implements MusicProvider {
         params: { mid: id, quality },
         timeout: 15000,
       });
+      if (data?.code === 110001) throw new Error('VKeys 解析账户受限，此歌曲暂时无法获取音频');
       if (data?.code !== 0 && data?.code !== 200) {
         continue;
       }

@@ -7,8 +7,10 @@ import { audioMimeFromSignature } from '../src/lib/audio-signature.ts';
 const { values } = parseArgs({ options: {
   base: { type: 'string', default: 'http://localhost:3000' },
   output: { type: 'string' },
+  provider: { type: 'string' },
   'include-offline': { type: 'boolean', default: false },
 } });
+const catalogQueries = ['piano', 'violin'];
 const queries = ['周杰伦 晴天', '陈奕迅'];
 
 function classify(message, status) {
@@ -49,14 +51,21 @@ async function probe(channel) {
     steps.push(entry);
     try {
       const audio = name.endsWith('-audio');
-      const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: audio ? { Range: 'bytes=0-4095' } : {} });
+      const headers = audio ? { Range: 'bytes=0-4095' } : {};
+      if (audio && provider === 'commons') headers['User-Agent'] = 'CoCo-Downloader/0.2 (https://github.com/markcxx/coco-downloader)';
+      const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers });
       entry.status = response.status;
       if (audio && !response.ok) { await response.body?.cancel(); throw Error('HTTP ' + response.status); }
       const data = audio ? await prefix(response) : await response.json();
       if (!response.ok) throw Error(data.error || 'HTTP ' + response.status);
       validate(data);
       if (audio) Object.assign(entry, data);
-      if (name === 'search') entry.count = data.items.length;
+      if (name === 'search') {
+        entry.count = data.items.length;
+        entry.samples = data.items.slice(0, 2).map(({ title, artist, album, cover, duration }) =>
+          ({ title, artist, album, hasCover: Boolean(cover), duration }));
+      }
+      if (name === 'lyric' && data.supported === false) entry.supported = false;
       entry.ok = true;
       return data;
     } catch (error) {
@@ -68,11 +77,11 @@ async function probe(channel) {
     return new URL('/api/' + route + '?' + new URLSearchParams({ provider, ...params }), values.base);
   }
   let checkedLyric = false;
-  for (const query of queries) {
+  for (const query of (['audius', 'commons'].includes(provider) ? catalogQueries : queries)) {
     const result = await step('search', api('search', { q: query }), data => {
       if (!Array.isArray(data.items)) throw Error('Invalid items schema');
       if (!data.items.length) throw Error('Empty results');
-      if (data.items.slice(0, 2).some(item => !item?.id || !item.title || item.provider !== provider)) {
+      if (data.items.slice(0, 2).some(item => !item?.id || !item.title || !item.artist || item.provider !== provider)) {
         throw Error('Invalid search item schema');
       }
     }, { query });
@@ -87,7 +96,9 @@ async function probe(channel) {
       if (!checkedLyric) {
         checkedLyric = true;
         await step('lyric', api('lyric', params), data => {
-          if (!data.lrc && !data.lines?.length) throw Error('Empty lyrics');
+          if (channel.lyrics === 'unavailable') {
+            if (data.supported !== false || data.lrc !== '' || data.lines?.length !== 0) throw Error('Invalid lyric capability');
+          } else if (!data.lrc && !data.lines?.length) throw Error('Empty lyrics');
         }, detail);
       }
       for (const route of ['url', 'download']) {
@@ -95,16 +106,23 @@ async function probe(channel) {
           if (typeof data.url !== 'string' || !data.url) throw Error('Empty URL');
           if (!/^https?:\/\//i.test(data.url)) throw Error('Invalid URL schema');
         }, detail);
-        if (info && info.delivery !== 'source-page') await step(route + '-audio', info.url, () => {}, detail);
+        if (info && info.delivery !== 'source-page') {
+          await step(route + '-audio', info.url, () => {}, detail);
+          if (provider === 'commons' && steps.at(-1).status === 429) {
+            return { provider, downloadMode: channel.download, steps };
+          }
+        }
       }
     }
   }
-  return { provider, steps };
+  return { provider, downloadMode: channel.download, steps };
 }
 
 const channels = MUSIC_PLATFORMS.flatMap(platform => platform.channels);
 const results = [];
-const queue = channels.filter(channel => values['include-offline'] || channel.availability !== 'offline');
+if (values.provider && !channels.some(channel => channel.id === values.provider)) throw Error('Unknown provider');
+const queue = channels.filter(channel => (!values.provider || channel.id === values.provider) &&
+  (values['include-offline'] || channel.availability !== 'offline'));
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (queue.length) results.push(await probe(queue.shift()));
 }));
