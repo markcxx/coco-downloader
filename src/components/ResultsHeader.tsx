@@ -30,8 +30,8 @@ export function ResultsHeader({
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 flex-1">{search}</div>
 
-          <div className="flex shrink-0 items-center justify-between gap-3 md:justify-end">
-            <div className="flex items-baseline gap-2">
+          <div className="flex min-w-0 shrink-0 items-center justify-between gap-3 md:justify-end">
+            <div className="flex shrink-0 items-baseline gap-2">
               <h2 className="text-base font-semibold text-text-primary sm:text-lg">
                 {title}
               </h2>
@@ -40,7 +40,7 @@ export function ResultsHeader({
               </span>
             </div>
             {subtitle ? (
-              <div className="truncate text-xs text-text-secondary">
+              <div className="min-w-0 truncate text-xs text-text-secondary">
                 {subtitle}
               </div>
             ) : null}

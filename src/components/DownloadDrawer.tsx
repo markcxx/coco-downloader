@@ -21,7 +21,7 @@ import { BrowserDownloadNotice } from "@/components/BrowserDownloadNotice";
 
 interface DownloadDrawerProps {
   isOpen: boolean;
-  onOpen: () => void;
+  onOpen?: () => void;
   onClose: () => void;
   tasks: DownloadTask[];
   onBrowserHandoff: (taskId: string) => void;
@@ -32,30 +32,11 @@ interface DownloadDrawerProps {
 
 function DownloadDrawerLifecycle({
   isOpen,
-  onOpen,
   onClose,
-  activeCount,
 }: {
   isOpen: boolean;
-  onOpen: () => void;
   onClose: () => void;
-  activeCount: number;
 }) {
-  useEffect(() => {
-    const handleToggle = () => {
-      if (isOpen) onClose();
-      else onOpen();
-    };
-    window.addEventListener("toggle-downloads", handleToggle);
-    return () => window.removeEventListener("toggle-downloads", handleToggle);
-  }, [isOpen, onOpen, onClose]);
-
-  useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent<number>("download-count", { detail: activeCount })
-    );
-  }, [activeCount]);
-
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -73,7 +54,6 @@ function DownloadDrawerLifecycle({
 
 export function DownloadDrawer({
   isOpen,
-  onOpen,
   onClose,
   tasks,
   onBrowserHandoff,
@@ -102,12 +82,7 @@ export function DownloadDrawer({
 
   return (
     <>
-      <DownloadDrawerLifecycle
-        isOpen={isOpen}
-        onOpen={onOpen}
-        onClose={onClose}
-        activeCount={activeCount}
-      />
+      <DownloadDrawerLifecycle isOpen={isOpen} onClose={onClose} />
 
       <AnimatePresence>
         {isOpen && (

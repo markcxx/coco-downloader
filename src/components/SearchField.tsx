@@ -1,6 +1,12 @@
 "use client";
 
-import type { FormEventHandler, ReactNode } from "react";
+import type {
+  FocusEventHandler,
+  FormEventHandler,
+  KeyboardEventHandler,
+  ReactNode,
+  Ref,
+} from "react";
 import { ArrowRight, Loader2, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import styles from "./search-field.module.css";
@@ -18,7 +24,10 @@ export interface SearchFieldProps {
   prefix?: ReactNode;
   icon?: ReactNode;
   className?: string;
-  onFocus?: () => void;
+  inputRef?: Ref<HTMLInputElement>;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 }
 
 export function SearchField({
@@ -34,7 +43,10 @@ export function SearchField({
   prefix,
   icon,
   className,
+  inputRef,
   onFocus,
+  onBlur,
+  onKeyDown,
 }: SearchFieldProps) {
   const isCompact = size ? size === "compact" : compact;
 
@@ -59,7 +71,10 @@ export function SearchField({
           {icon || <Search size={isCompact ? 16 : 20} />}
         </span>
         <input
+          ref={inputRef}
           onFocus={onFocus}
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
           type="text"
           value={value}
           onChange={(event) => onChange(event.target.value)}

@@ -33,7 +33,7 @@ export function PlaylistDrawer({
         <EmptyState
           icon={<ListMusic className="h-7 w-7" aria-hidden="true" />}
           title="歌单是空的"
-          description="在搜索结果中点击收藏按钮即可把歌曲加入本地歌单。"
+          description="在搜索结果中点击加入歌单按钮即可把歌曲加入本地歌单。"
           className="h-full"
         />
       ) : (
