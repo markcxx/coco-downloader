@@ -45,7 +45,7 @@ test('deleting one record and clearing history survive a refresh without losing 
   history.saveDownloadTasks([task('completed'), task('error'), task('browser-ready')]);
   history.saveDownloadTasks(history.readDownloadTasks().filter(t => t.status !== 'error'));
   assert.deepEqual(Array.from(loadHistory(store).readDownloadTasks(), t => t.status), ['completed', 'browser-ready']);
-  history.saveDownloadTasks(history.readDownloadTasks().filter(t => !history.isDownloadHistory(t)));
+  history.saveDownloadTasks(history.readDownloadTasks().filter(t => !history.isClearableTask(t)));
   assert.deepEqual(Array.from(loadHistory(store).readDownloadTasks(), t => t.status), ['browser-ready']);
   history.saveDownloadTasks([]);
   assert.equal(store.getItem(key), null);
@@ -75,26 +75,33 @@ test('denied storage access, quota exhaustion and server rendering remain safe',
   assert.doesNotThrow(() => server.saveDownloadTasks([]));
 });
 
-test('drawer lists every status and preserves browser download links', () => {
-  const history = loadHistory(storage());
+function loadDrawer(history) {
   const utils = { cn: (...values) => values.filter(Boolean).join(' ') };
   const focusUtils = loadSource('src/components/ui/focus-utils.ts');
   const panelMod = loadSource('src/components/ui/Panel.tsx', {
     '@/lib/utils': utils,
     './focus-utils': focusUtils,
   });
-  const drawer = loadSource('src/components/DownloadDrawer.tsx', {
+  return loadSource('src/components/DownloadDrawer.tsx', {
     react: React,
     '@/lib/download-history': history,
     '@/lib/utils': utils,
     '@/components/ui/Panel': panelMod,
   }).DownloadDrawer;
-  const tasks = ['completed', 'error', 'handed-off', 'pending', 'downloading', 'browser-ready'].map(status => task(status, { sourceUrl: `https://audio.example/${status}.mp3` }));
+}
+
+test('drawer lists every status and preserves browser download links', () => {
+  const drawer = loadDrawer(loadHistory(storage()));
+  const tasks = ['completed', 'error', 'handed-off', 'pending', 'downloading', 'browser-ready'].map((status, index) => task(status, { startTime: index + 1, sourceUrl: `https://audio.example/${status}.mp3` }));
+  tasks.push(task('error', { id: 'later', startTime: 7, musicItem: { ...task('error').musicItem, title: 'Later error' } }));
   const props = { tasks, isOpen: true, onOpen() {}, onClose() {}, onRemoveTask() {}, onClearCompleted() {}, onBrowserHandoff() {} };
   const html = renderToStaticMarkup(drawer(props));
   for (const status of ['pending', 'downloading', 'browser-ready', 'completed', 'error', 'handed-off']) {
     assert.ok(html.includes(`Song ${status}`));
   }
+  assert.deepEqual(Array.from(html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g), match => match[1]), [
+    'Song browser-ready', 'Song downloading', 'Song pending', 'Later error', 'Song error', 'Song handed-off', 'Song completed',
+  ]);
   const errorIndex = html.indexOf('Song error');
   assert.ok(errorIndex >= 0);
   for (const status of ['pending', 'downloading', 'browser-ready']) {
@@ -105,4 +112,29 @@ test('drawer lists every status and preserves browser download links', () => {
   }
   assert.ok(html.includes('href="https://audio.example/browser-ready.mp3"'));
   assert.ok(html.includes('href="https://audio.example/handed-off.mp3"'));
+});
+
+test('clearing completed downloads keeps the failed row and its retry action', () => {
+  const history = loadHistory(storage());
+  const Drawer = loadDrawer(history);
+  let tasks = ['pending', 'downloading', 'browser-ready', 'completed', 'handed-off', 'error'].map(status => task(status));
+  const { useDownloadManager } = loadSource('src/hooks/useDownloadManager.ts', {
+    '@/lib/music-channels': {}, '@/lib/quality': { collectQualityOptions: () => [] },
+    '@/lib/browser-download': {}, '@/lib/download-history': history,
+    './download-queue': loadSource('src/hooks/download-queue.ts'),
+    '@/hooks/useDownloadTasks': { useDownloadTasks: () => [tasks, update => { tasks = update(tasks); }] },
+  });
+  let manager;
+  function ManagedDrawer() {
+    manager = useDownloadManager();
+    return React.createElement(Drawer, { isOpen: true, tasks: manager.tasks,
+      onClearCompleted: manager.clearHistory, onRetryTask: manager.retryTask });
+  }
+  const render = () => renderToStaticMarkup(React.createElement(ManagedDrawer));
+  assert.match(render(), /清除已完成/);
+  manager.clearHistory();
+  const html = render();
+  assert.deepEqual(tasks.map(t => t.status), ['pending', 'downloading', 'browser-ready', 'error']);
+  assert.match(html, /aria-label="重试下载 Song error"/);
+  assert.doesNotMatch(html, /清除已完成/);
 });
