@@ -4,6 +4,8 @@ export { ConfirmDialog } from "./ConfirmDialog";
 export type { ConfirmDialogProps } from "./ConfirmDialog";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
+export { Panel } from "./Panel";
+export type { PanelProps } from "./Panel";
 export { Sheet } from "./Sheet";
 export type { SheetProps } from "./Sheet";
 export { Skeleton, SongListSkeleton } from "./Skeleton";
