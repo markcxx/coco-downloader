@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "antd": "^6.2.0",
-    "antd-style": "^4.1.0",
     "axios": "^1.13.2",
     "cheerio": "^1.1.2",
     "clsx": "^2.1.1",
@@ -22,7 +21,6 @@
     "next-themes": "^0.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "styled-components": "^6.3.8",
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {

@@ -5,14 +5,12 @@ import Image from "next/image";
 import { Download, Github, Sun, Moon, Heart, ListMusic } from "lucide-react";
 import { useState, MouseEvent } from "react";
 import { useTheme } from "next-themes";
-import DeveloperPanel from "./DeveloperPanel";
 import { DonationModal } from "./DonationModal";
 import localFont from "next/font/local";
 
 const geo = localFont({ src: "../../public/fonts/geo/Geo-Regular.ttf", display: "swap" });
 
 export function Navbar() {
-  const [showDevPanel, setShowDevPanel] = useState(false);
   const [showDonation, setShowDonation] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();
   const currentTheme = resolvedTheme ?? theme ?? "light";
@@ -119,7 +117,6 @@ export function Navbar() {
         </div>
       </nav>
 
-      <DeveloperPanel open={showDevPanel} onClose={() => setShowDevPanel(false)} />
       <DonationModal isOpen={showDonation} onClose={() => setShowDonation(false)} />
     </>
   );
