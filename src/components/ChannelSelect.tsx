@@ -1,114 +1,440 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronRight } from 'lucide-react';
-import { MUSIC_PLATFORMS, getMusicPlatform } from '@/lib/music-channels';
-import { cn } from '@/lib/utils';
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
+import {
+  MUSIC_PLATFORMS,
+  getMusicChannel,
+  getMusicPlatform,
+  type MusicChannel,
+} from "@/lib/music-channels";
+import { cn } from "@/lib/utils";
+import { Sheet } from "./ui/Sheet";
+import { StatusBadge, type ChannelStatus } from "./ui/StatusBadge";
 
-export function ChannelSelect({ value, onChange, disabled = false }: {
+export type ChannelAvailability = {
+  status: ChannelStatus;
+  note?: string;
+};
+
+export interface ChannelSelectProps {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [submenuId, setSubmenuId] = useState<string | null>(null);
-  const [placement, setPlacement] = useState({ above: false, maxHeight: 440 });
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const activePlatform = getMusicPlatform(value);
-  const submenu = MUSIC_PLATFORMS.find(item => item.id === submenuId);
+  getAvailability?: (channelId: string) => ChannelAvailability;
+  size?: "default" | "compact";
+}
+
+function useIsMobileViewport() {
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: Event) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return isMobile;
+}
+
+export function ChannelSelect({
+  value,
+  onChange,
+  disabled = false,
+  getAvailability,
+  size = "default",
+}: ChannelSelectProps) {
+  const activePlatform = getMusicPlatform(value);
+  const activeChannel = getMusicChannel(value);
+
+  const [open, setOpen] = useState(false);
+  const [selectedPlatformId, setSelectedPlatformId] = useState<string>(
+    activePlatform?.id || MUSIC_PLATFORMS[0]?.id || "netease"
+  );
+  const [placement, setPlacement] = useState({
+    above: false,
+    alignRight: false,
+    maxHeight: 420,
+  });
+
+  const isMobile = useIsMobileViewport();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const platformListRef = useRef<HTMLDivElement>(null);
+  const channelListRef = useRef<HTMLDivElement>(null);
+  const popoverId = useId();
+
+  const currentPlatform =
+    MUSIC_PLATFORMS.find((item) => item.id === selectedPlatformId) ||
+    activePlatform ||
+    MUSIC_PLATFORMS[0];
+
+  const closeAndReturnFocus = useCallback(() => {
+    setOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!open || isMobile) return;
+
+    const handlePointerDown = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
     };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeAndReturnFocus();
+      }
     };
-    document.addEventListener('pointerdown', closeOutside, true);
-    document.addEventListener('focusin', closeOutside, true);
-    document.addEventListener('keydown', escape);
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', closeOutside, true);
-      document.removeEventListener('focusin', closeOutside, true);
-      document.removeEventListener('keydown', escape);
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [open, isMobile, closeAndReturnFocus]);
 
-  const openSubmenu = (id: string, focus = false) => {
-    setSubmenuId(id);
-    if (focus) requestAnimationFrame(() => document.getElementById('music-channel-submenu')?.querySelector<HTMLButtonElement>('button')?.focus());
+  const openMenu = () => {
+    if (disabled) return;
+    if (!open) {
+      const targetPlatformId =
+        activePlatform?.id || MUSIC_PLATFORMS[0]?.id || "netease";
+      setSelectedPlatformId(targetPlatformId);
+
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (rect) {
+        const below = window.innerHeight - rect.bottom - 20;
+        const above = rect.top - 20;
+        const useAbove = below < 300 && above > below;
+        const alignRight = window.innerWidth - rect.left < 520 && rect.right > 520;
+        setPlacement({
+          above: useAbove,
+          alignRight,
+          maxHeight: Math.max(220, Math.min(440, useAbove ? above : below)),
+        });
+      }
+      setOpen(true);
+    } else {
+      setOpen(false);
+    }
   };
 
-  const moveFocus = (event: React.KeyboardEvent, selector: string) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  const handleSelectChannel = (channel: MusicChannel) => {
+    const availability = getAvailability?.(channel.id);
+    if (availability?.status === "offline") return;
+    onChange(channel.id);
+    closeAndReturnFocus();
+  };
+
+  const moveListFocus = (
+    event: React.KeyboardEvent,
+    container: HTMLElement | null,
+    selector: string
+  ) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
-    const buttons = [...(root.current?.querySelectorAll<HTMLButtonElement>(selector) || [])];
-    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const direction = event.key === 'ArrowDown' ? 1 : -1;
-    buttons[(current + direction + buttons.length) % buttons.length]?.focus();
+    const buttons = Array.from(
+      container?.querySelectorAll<HTMLButtonElement>(selector) || []
+    ).filter((btn) => !btn.disabled);
+    if (!buttons.length) return;
+    const currentIndex = buttons.indexOf(
+      document.activeElement as HTMLButtonElement
+    );
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    const nextButton =
+      buttons[(currentIndex + step + buttons.length) % buttons.length];
+    nextButton?.focus();
+    const nextPlatformId = nextButton?.dataset.platformId;
+    if (nextPlatformId) {
+      setSelectedPlatformId(nextPlatformId);
+    }
   };
+
+  const triggerText =
+    activePlatform && activeChannel
+      ? `${activePlatform.name} · ${activeChannel.name}`
+      : activePlatform?.name || "选择渠道";
+
+  const renderChannelCards = (channels: MusicChannel[], unavailableReason?: string) => (
+    <div className="space-y-2">
+      {channels.map((channel) => {
+        const availability = getAvailability?.(channel.id);
+        const isOffline = availability?.status === "offline";
+        const isSelected = value === channel.id;
+
+        return (
+          <button
+            key={channel.id}
+            type="button"
+            role="menuitemradio"
+            aria-checked={isSelected}
+            aria-disabled={isOffline || undefined}
+            disabled={isOffline}
+            data-channel-item
+            onClick={() => handleSelectChannel(channel)}
+            className={cn(
+              "block w-full rounded-lg border px-3.5 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+              isOffline
+                ? "cursor-not-allowed border-border-subtle bg-surface-subtle/60 opacity-65"
+                : isSelected
+                  ? "cursor-pointer border-primary/40 bg-primary-soft/60"
+                  : "cursor-pointer border-border-subtle bg-surface hover:border-border-strong hover:bg-surface-subtle"
+            )}
+          >
+            <span className="flex items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-sm font-semibold text-text-primary">
+                  {channel.name}
+                </span>
+                {availability ? (
+                  <StatusBadge
+                    status={availability.status}
+                    title={availability.note}
+                  />
+                ) : null}
+              </span>
+              {isSelected ? (
+                <Check
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+              ) : null}
+            </span>
+
+            {channel.badges.length > 0 ? (
+              <span className="mt-1.5 flex flex-wrap gap-1.5">
+                {channel.badges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-xs bg-primary-soft px-1.5 py-0.5 text-[11px] font-medium text-primary"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+
+            <span className="mt-1.5 block text-xs leading-5 text-text-secondary">
+              {channel.description}
+            </span>
+
+            {isOffline ? (
+              <span className="mt-1.5 block text-xs font-medium leading-5 text-danger">
+                {availability.note || "该渠道当前已下线，暂不可用。"}
+              </span>
+            ) : availability?.note ? (
+              <span className="mt-1 block text-xs leading-5 text-warning">
+                {availability.note}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+
+      {unavailableReason ? (
+        <p className="rounded-lg border border-border-subtle bg-surface-subtle px-3.5 py-4 text-xs leading-5 text-text-secondary">
+          {unavailableReason}
+        </p>
+      ) : null}
+    </div>
+  );
 
   return (
-    <div ref={root} className="relative min-w-[152px] shrink-0">
-      <button
-        type="button" ref={trigger} disabled={disabled}
-        aria-label="选择音乐平台与搜索渠道" aria-haspopup="menu" aria-expanded={open} aria-controls="music-platform-menu"
-        onClick={() => {
-          const rect = root.current?.getBoundingClientRect();
-          if (rect) {
-            const below = window.innerHeight - rect.bottom - 20;
-            const above = rect.top - 20;
-            const useAbove = below < 280 && above > below;
-            setPlacement({ above: useAbove, maxHeight: Math.max(160, Math.min(440, useAbove ? above : below)) });
-          }
-          setSubmenuId(null); setOpen(!open);
-        }}
-        onKeyDown={event => {
-          if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            if (!open) trigger.current?.click();
-            requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>('[data-platform]')?.focus());
-          }
-        }}
-        className={cn('flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white px-4 text-left text-sm font-medium text-[#1b1b1c] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-[#005faa] disabled:cursor-wait disabled:opacity-60 dark:bg-[#303030] dark:text-[#f3f0ef]', open ? 'border-[#005faa]/45' : 'border-white/10')}
-      >
-        <span>{activePlatform?.name || '选择音乐平台'}</span>
-        <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className={cn('absolute left-0 z-40 w-36 pt-1', placement.above ? 'bottom-[calc(100%+4px)]' : 'top-[calc(100%+4px)]')} onMouseLeave={() => setSubmenuId(null)}>
-          <div id="music-platform-menu" role="menu" aria-label="音乐平台" style={{ maxHeight: placement.maxHeight }} className="overflow-y-auto rounded-xl border border-[#c0c7d4]/40 bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.14)] dark:border-white/10 dark:bg-[#303030]" onKeyDown={event => moveFocus(event, '[data-platform]')}>
-            {MUSIC_PLATFORMS.map(item => (
-              <button key={item.id} id={`platform-${item.id}`} data-platform type="button" role="menuitem" aria-haspopup="menu" aria-expanded={item.id === submenuId} aria-controls={item.id === submenuId ? 'music-channel-submenu' : undefined}
-                onMouseEnter={() => openSubmenu(item.id)} onFocus={() => openSubmenu(item.id)} onClick={() => openSubmenu(item.id)}
-                onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); openSubmenu(item.id, true); } }}
-                className={cn('flex min-h-10 w-full cursor-pointer items-center justify-between gap-1 rounded-lg px-2 py-2 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#005faa]', item.id === submenuId ? 'bg-[#d3e3ff] text-[#005faa] dark:bg-[#003f6d] dark:text-[#a3c9ff]' : 'text-[#1b1b1c] hover:bg-black/5 dark:text-[#f3f0ef] dark:hover:bg-white/10')}>
-                <span>{item.name}</span><ChevronRight className="h-3.5 w-3.5 shrink-0" />
-              </button>
-            ))}
-          </div>
-          {submenu && (
-            <div className="absolute left-full top-1 w-[min(300px,calc(100vw-180px))] pl-1">
-              <div id="music-channel-submenu" role="menu" aria-label={`${submenu.name}搜索渠道`} style={{ maxHeight: placement.maxHeight }} className="overflow-y-auto rounded-xl border border-[#c0c7d4]/40 bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.14)] dark:border-white/10 dark:bg-[#303030]"
-                onKeyDown={event => {
-                  moveFocus(event, '#music-channel-submenu button');
-                  if (event.key === 'ArrowLeft') { event.preventDefault(); document.getElementById(`platform-${submenu.id}`)?.focus(); }
-                }}>
-                {submenu.channels.map(item => (
-                  <button key={item.id} type="button" role="menuitemradio" aria-checked={value === item.id} onClick={() => { onChange(item.id); setOpen(false); trigger.current?.focus(); }} className={cn('block w-full cursor-pointer rounded-lg px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#005faa]', value === item.id ? 'bg-[#d3e3ff]/60 dark:bg-[#003f6d]/60' : 'hover:bg-[#f6f3f2] dark:hover:bg-white/5')}>
-                    <span className="flex items-center justify-between gap-1 text-sm font-semibold text-[#1b1b1c] dark:text-[#f3f0ef]">{item.name}{value === item.id && <Check className="h-4 w-4 shrink-0 text-[#005faa] dark:text-[#a3c9ff]" />}</span>
-                    <span className="mt-1.5 flex flex-wrap gap-1">{item.badges.map(badge => <span key={badge} className="rounded bg-[#005faa]/10 px-1.5 py-0.5 text-[10px] text-[#005faa] dark:bg-[#a3c9ff]/15 dark:text-[#a3c9ff]">{badge}</span>)}</span>
-                    <span className="mt-1.5 block text-xs leading-5 text-[#404752] dark:text-[#c6c6c7]">{item.description}</span>
-                  </button>
-                ))}
-                {submenu.unavailableReason && <p className="px-3 py-3 text-xs leading-5 text-[#404752] dark:text-[#c6c6c7]">{submenu.unavailableReason}</p>}
-              </div>
-            </div>
-          )}
-        </div>
+    <div
+      ref={rootRef}
+      className={cn(
+        "relative shrink-0",
+        size === "compact" ? "min-w-[148px] max-w-[220px]" : "min-w-[172px] sm:max-w-[240px]"
       )}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={disabled}
+        title={triggerText}
+        aria-label={`选择音乐平台与搜索渠道，当前为${triggerText}`}
+        aria-haspopup={isMobile ? "dialog" : "menu"}
+        aria-expanded={open}
+        aria-controls={open && !isMobile ? popoverId : undefined}
+        onClick={openMenu}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && !isMobile) {
+            event.preventDefault();
+            if (!open) openMenu();
+            requestAnimationFrame(() => {
+              const activeBtn =
+                platformListRef.current?.querySelector<HTMLButtonElement>(
+                  `[data-platform-id="${activePlatform?.id || MUSIC_PLATFORMS[0]?.id}"]`
+                ) ||
+                platformListRef.current?.querySelector<HTMLButtonElement>(
+                  "[data-platform-id]"
+                );
+              activeBtn?.focus();
+            });
+          }
+        }}
+        className={cn(
+          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-surface-subtle text-left text-sm font-medium text-text-primary transition-colors outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60",
+          size === "compact" ? "h-9 px-3" : "h-12 px-3.5",
+          open ? "border-primary/50" : "border-border-subtle"
+        )}
+      >
+        <span className="truncate">{triggerText}</span>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-text-muted transition-transform duration-150",
+            open && "rotate-180"
+          )}
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* Desktop click-driven two-column popover */}
+      {open && !isMobile ? (
+        <div
+          id={popoverId}
+          role="dialog"
+          aria-label="选择音乐平台与搜索渠道"
+          style={{ maxHeight: placement.maxHeight }}
+          className={cn(
+            "absolute z-50 flex w-[min(540px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-lg",
+            placement.above ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
+            placement.alignRight ? "right-0" : "left-0"
+          )}
+        >
+          {/* Left column: platforms */}
+          <div
+            ref={platformListRef}
+            role="menu"
+            aria-label="音乐平台"
+            onKeyDown={(event) => {
+              moveListFocus(event, platformListRef.current, "[data-platform-id]");
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                channelListRef.current
+                  ?.querySelector<HTMLButtonElement>(
+                    "[data-channel-item]:not([disabled])"
+                  )
+                  ?.focus();
+              }
+            }}
+            className="w-36 shrink-0 space-y-1 overflow-y-auto border-r border-border-subtle bg-surface-subtle/60 p-2"
+          >
+            {MUSIC_PLATFORMS.map((platform) => {
+              const isCurrent = platform.id === currentPlatform?.id;
+              return (
+                <button
+                  key={platform.id}
+                  type="button"
+                  role="menuitem"
+                  data-platform-id={platform.id}
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={() => setSelectedPlatformId(platform.id)}
+                  className={cn(
+                    "flex min-h-10 w-full cursor-pointer items-center justify-between gap-1 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                    isCurrent
+                      ? "bg-primary-soft text-primary"
+                      : "text-text-primary hover:bg-surface-hover"
+                  )}
+                >
+                  <span className="truncate">{platform.name}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right column: channels */}
+          <div
+            ref={channelListRef}
+            role="menu"
+            aria-label={`${currentPlatform?.name || ""}搜索渠道`}
+            onKeyDown={(event) => {
+              moveListFocus(event, channelListRef.current, "[data-channel-item]");
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                platformListRef.current
+                  ?.querySelector<HTMLButtonElement>(
+                    `[data-platform-id="${currentPlatform?.id}"]`
+                  )
+                  ?.focus();
+              }
+            }}
+            className="min-w-0 flex-1 overflow-y-auto p-2.5"
+          >
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="text-xs font-semibold text-text-muted">
+                {currentPlatform?.name} · 选择渠道
+              </span>
+              <span className="text-[11px] text-text-muted">
+                {currentPlatform?.channels.length || 0} 个渠道
+              </span>
+            </div>
+            {currentPlatform
+              ? renderChannelCards(
+                  currentPlatform.channels,
+                  currentPlatform.unavailableReason
+                )
+              : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Mobile bottom sheet */}
+      {isMobile ? (
+        <Sheet
+          open={open}
+          onClose={closeAndReturnFocus}
+          title="选择音乐平台与渠道"
+          description="切换不同平台与音源渠道以获得最佳搜索结果"
+          closeLabel="关闭渠道选择"
+        >
+          <div className="space-y-4">
+            <div
+              role="tablist"
+              aria-label="音乐平台"
+              className="provider-menu-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+            >
+              {MUSIC_PLATFORMS.map((platform) => {
+                const isCurrent = platform.id === currentPlatform?.id;
+                return (
+                  <button
+                    key={platform.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    onClick={() => setSelectedPlatformId(platform.id)}
+                    className={cn(
+                      "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                      isCurrent
+                        ? "border-primary bg-primary text-on-primary"
+                        : "border-border-subtle bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                    )}
+                  >
+                    {platform.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            {currentPlatform
+              ? renderChannelCards(
+                  currentPlatform.channels,
+                  currentPlatform.unavailableReason
+                )
+              : null}
+          </div>
+        </Sheet>
+      ) : null}
     </div>
   );
 }

@@ -1,10 +1,22 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Shuffle, Repeat, Repeat1, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { MusicItem } from "@/types/music";
-import { ConfigProvider, Slider } from "antd";
+import {
+  Loader2,
+  Maximize2,
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import type { MusicItem } from "@/types/music";
 
 interface PlayerBarProps {
   currentMusic: MusicItem | null;
@@ -23,6 +35,13 @@ interface PlayerBarProps {
   onOpenPlayer?: () => void;
 }
 
+function formatTime(time?: number) {
+  const value = typeof time === "number" && Number.isFinite(time) ? time : 0;
+  const minutes = Math.floor(value / 60);
+  const seconds = Math.floor(value % 60);
+  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+}
+
 export function PlayerBar({
   currentMusic,
   isPlaying,
@@ -39,181 +58,262 @@ export function PlayerBar({
   isResolving = false,
   onOpenPlayer,
 }: PlayerBarProps) {
-  const formatTime = (time?: number) => {
-    const t = typeof time === "number" ? time : 0;
-    if (isNaN(t)) return "00:00";
-    const minutes = Math.floor(t / 60);
-    const seconds = Math.floor(t % 60);
-    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  };
-
   if (!currentMusic) return null;
 
-  const modeLabel = playMode === "shuffle" ? "随机播放" : playMode === "single" ? "单曲循环" : "顺序播放";
-  const ModeIcon = playMode === "shuffle" ? Shuffle : playMode === "single" ? Repeat1 : Repeat;
+  const safeDuration = duration > 0 ? duration : 0;
+  const clampedTime = safeDuration > 0 ? Math.min(currentTime, safeDuration) : 0;
+  const progressPercent =
+    safeDuration > 0 ? Math.min(100, (clampedTime / safeDuration) * 100) : 0;
+  const volumePercent = Math.round(Math.max(0, Math.min(1, volume)) * 100);
+
+  const modeLabel =
+    playMode === "shuffle"
+      ? "随机播放"
+      : playMode === "single"
+        ? "单曲循环"
+        : "顺序播放";
+  const ModeIcon =
+    playMode === "shuffle"
+      ? Shuffle
+      : playMode === "single"
+        ? Repeat1
+        : Repeat;
 
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: "#0ea5e9",
-        },
-      }}
+    <motion.div
+      role="region"
+      aria-label="音乐播放控制栏"
+      initial={{ y: 80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: 80, opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border-subtle bg-surface-glass shadow-bar backdrop-blur-2xl"
     >
-      <motion.div
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 100, opacity: 0 }}
-        className="fixed bottom-0 left-0 right-0 z-50 h-24 bg-white/90 shadow-[0_-4px_20px_rgba(0,0,0,0.18)] backdrop-blur-2xl dark:bg-[#242526]/92"
-      >
-        <div className="absolute left-0 top-0 h-[2px] w-full overflow-hidden bg-[#e5e2e1] dark:bg-white/10">
-          <div
-            className="relative h-full bg-[#005faa] dark:bg-[#a3c9ff]"
-            style={{ width: `${duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0}%` }}
-          >
-            <div className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#005faa] shadow-[0_0_8px_rgba(0,120,212,0.8)] dark:bg-[#a3c9ff]" />
-          </div>
-        </div>
+      {/* Mobile / narrow top seekable progress bar */}
+      <div className="relative -mt-1.5 flex items-center md:hidden">
+        <input
+          type="range"
+          min={0}
+          max={safeDuration || 100}
+          step={0.5}
+          value={clampedTime}
+          disabled={safeDuration <= 0}
+          onChange={(event) => onSeek(Number(event.target.value))}
+          aria-label="播放进度"
+          aria-valuetext={`${formatTime(clampedTime)} / ${formatTime(safeDuration)}`}
+          className="coco-range coco-range-top"
+          style={
+            {
+              "--range-progress": `${progressPercent}%`,
+            } as CSSProperties
+          }
+        />
+      </div>
 
-        <div
-          onClick={onOpenPlayer}
-          className="mx-auto flex h-full w-full max-w-[1440px] cursor-pointer items-center justify-between gap-4 px-4 pt-2 md:px-6"
-        >
+      <div className="mx-auto flex h-[74px] w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-6">
+        {/* Track cover + info (only cover button opens fullscreen) */}
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 md:w-1/3 md:flex-none">
           <button
             type="button"
             onClick={onOpenPlayer}
-            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left transition-colors hover:bg-[#005faa]/5 md:w-1/3 dark:hover:bg-white/5"
+            disabled={!onOpenPlayer}
+            aria-label={`展开播放器：${currentMusic.title}`}
+            title="展开播放器"
+            className="group relative h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border-subtle bg-surface-subtle shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-default sm:h-12 sm:w-12"
           >
-            <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-md border border-[#c0c7d4]/20 bg-[#f0eded] shadow-sm dark:border-white/10 dark:bg-[#303030]">
-              {currentMusic.cover ? (
-                <Image
-                  src={currentMusic.cover}
-                  alt={currentMusic.title}
-                  fill
-                  sizes="48px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#d3e3ff] font-bold text-[#005faa] dark:bg-[#003f6d] dark:text-[#a3c9ff]">
-                  {currentMusic.title[0]}
-                </div>
-              )}
-            </div>
-            <div className="hidden min-w-0 flex-col overflow-hidden sm:flex">
-              <h3 className="truncate text-sm font-medium leading-5 text-[#1b1b1c] dark:text-[#f3f0ef]">{currentMusic.title}</h3>
-              <p className="truncate text-xs font-medium leading-4 text-[#404752] dark:text-[#c6c6c7]">
-                {isResolving ? "正在解析音源..." : currentMusic.artist}
-              </p>
-            </div>
+            {currentMusic.cover ? (
+              <Image
+                src={currentMusic.cover}
+                alt={currentMusic.title}
+                fill
+                sizes="48px"
+                className="object-cover transition-transform duration-200 group-hover:scale-105"
+                unoptimized
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-primary-soft text-sm font-bold text-primary">
+                {currentMusic.title[0]}
+              </div>
+            )}
           </button>
 
-          <div className="flex items-center justify-center gap-3 sm:gap-5 md:hidden" onClick={(e) => e.stopPropagation()}>
-            <button 
-              onClick={onPlayPause}
-              disabled={isResolving}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#005faa] text-white shadow-md transition-transform active:scale-95 disabled:cursor-wait"
-            >
-              {isResolving ? <Loader2 className="w-4 h-4 animate-spin" /> : isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
-            </button>
-            <button 
-              onClick={onNext}
-              disabled={!onNext}
-              className="text-[#404752] active:text-[#005faa] disabled:opacity-30 dark:text-[#c6c6c7] dark:active:text-[#a3c9ff]"
-            >
-               <SkipForward className="w-6 h-6" />
-            </button>
-            <button
-              onClick={onTogglePlayMode}
-              className="text-[#404752] active:text-[#005faa] dark:text-[#c6c6c7] dark:active:text-[#a3c9ff]"
-              title={modeLabel}
-            >
-              <ModeIcon className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div className="hidden flex-1 cursor-default flex-col items-center justify-center md:flex md:w-1/3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-6">
-              <button 
-                onClick={onPrev}
-                disabled={!onPrev}
-                className="cursor-pointer text-[#404752] transition-colors hover:text-[#005faa] disabled:opacity-30 dark:text-[#c6c6c7] dark:hover:text-[#a3c9ff]"
-              >
-                <SkipBack className="w-5 h-5" />
-              </button>
-
-              <button 
-                onClick={onPlayPause}
-                disabled={isResolving}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#005faa] text-white shadow-lg shadow-[#005faa]/25 transition-all hover:bg-[#0078d4] active:scale-95 disabled:cursor-wait"
-              >
-                {isResolving ? <Loader2 className="w-5 h-5 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
-              </button>
-              
-              <button 
-                onClick={onNext}
-                disabled={!onNext}
-                className="cursor-pointer text-[#404752] transition-colors hover:text-[#005faa] disabled:opacity-30 dark:text-[#c6c6c7] dark:hover:text-[#a3c9ff]"
-              >
-                <SkipForward className="w-5 h-5" />
-              </button>
-
-              <button
-                onClick={onTogglePlayMode}
-                className="cursor-pointer text-[#404752] transition-colors hover:text-[#005faa] dark:text-[#c6c6c7] dark:hover:text-[#a3c9ff]"
-                title={modeLabel}
-              >
-                <ModeIcon className="w-5 h-5" />
-              </button>
-            </div>
-            
-            <div className="flex w-full items-center gap-3 text-xs font-medium text-[#404752] dark:text-[#c6c6c7]">
-              <span className="w-10 text-right tabular-nums">{formatTime(currentTime)}</span>
-              <div className="flex-1 px-2">
-                <Slider
-                  min={0}
-                  max={duration || 100}
-                  value={currentTime}
-                  onChange={onSeek}
-                  tooltip={{ formatter: formatTime }}
-                  styles={{
-                    track: { background: "#005faa" },
-                    rail: { background: "#e5e2e1" },
-                    handle: { borderColor: "#005faa" }
-                  }}
-                />
-              </div>
-              <span className="w-10 tabular-nums">{formatTime(duration)}</span>
-            </div>
-          </div>
-
-          <div className="hidden min-w-[150px] cursor-default items-center justify-end gap-4 md:flex md:w-1/3" onClick={(e) => e.stopPropagation()}>
-            <div className="group flex w-32 items-center gap-2">
-              <button 
-                onClick={() => onVolumeChange(volume === 0 ? 1 : 0)}
-                className="cursor-pointer text-[#404752] transition-colors hover:text-[#005faa] dark:text-[#c6c6c7] dark:hover:text-[#a3c9ff]"
-              >
-                {volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-              </button>
-              <div className="flex-1 w-24">
-                <Slider
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={volume}
-                  onChange={onVolumeChange}
-                  tooltip={{ formatter: (val) => `${Math.round((val || 0) * 100)}%` }}
-                  styles={{
-                    track: { background: "#005faa" },
-                    rail: { background: "#e5e2e1" },
-                    handle: { borderColor: "#005faa" }
-                  }}
-                />
-              </div>
-            </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-sm font-medium leading-5 text-text-primary">
+              {currentMusic.title}
+            </h3>
+            <p className="truncate text-xs leading-4 text-text-secondary">
+              {isResolving ? "正在解析音源..." : currentMusic.artist || "未知歌手"}
+            </p>
           </div>
         </div>
-      </motion.div>
-    </ConfigProvider>
+
+        {/* Compact mobile controls (<= md) */}
+        <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+          <button
+            type="button"
+            onClick={onPlayPause}
+            disabled={isResolving}
+            aria-label={isResolving ? "正在解析音源" : isPlaying ? "暂停" : "播放"}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-95 disabled:cursor-wait"
+          >
+            {isResolving ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : isPlaying ? (
+              <Pause className="h-4 w-4 fill-current" aria-hidden="true" />
+            ) : (
+              <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={!onNext}
+            aria-label="下一首"
+            title="下一首"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <SkipForward className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          {onOpenPlayer ? (
+            <button
+              type="button"
+              onClick={onOpenPlayer}
+              aria-label="展开播放器"
+              title="展开播放器"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        {/* Desktop center controls + seekable progress slider */}
+        <div className="hidden flex-1 flex-col items-center justify-center gap-1 md:flex md:max-w-xl">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={onTogglePlayMode}
+              aria-label={`播放模式：${modeLabel}`}
+              title={modeLabel}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <ModeIcon className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onPrev}
+              disabled={!onPrev}
+              aria-label="上一首"
+              title="上一首"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <SkipBack className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onPlayPause}
+              disabled={isResolving}
+              aria-label={isResolving ? "正在解析音源" : isPlaying ? "暂停" : "播放"}
+              title={isPlaying ? "暂停" : "播放"}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary shadow-sm transition-all hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-95 disabled:cursor-wait"
+            >
+              {isResolving ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : isPlaying ? (
+                <Pause className="h-5 w-5 fill-current" aria-hidden="true" />
+              ) : (
+                <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onNext}
+              disabled={!onNext}
+              aria-label="下一首"
+              title="下一首"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <SkipForward className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            {onOpenPlayer ? (
+              <button
+                type="button"
+                onClick={onOpenPlayer}
+                aria-label="展开播放器"
+                title="展开播放器"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+
+          <div className="flex w-full items-center gap-2.5 text-xs font-medium text-text-muted">
+            <span className="w-10 text-right tabular-nums">
+              {formatTime(clampedTime)}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={safeDuration || 100}
+              step={0.5}
+              value={clampedTime}
+              disabled={safeDuration <= 0}
+              onChange={(event) => onSeek(Number(event.target.value))}
+              aria-label="播放进度"
+              aria-valuetext={`${formatTime(clampedTime)} / ${formatTime(safeDuration)}`}
+              className="coco-range flex-1"
+              style={
+                {
+                  "--range-progress": `${progressPercent}%`,
+                } as CSSProperties
+              }
+            />
+            <span className="w-10 tabular-nums">{formatTime(safeDuration)}</span>
+          </div>
+        </div>
+
+        {/* Desktop right volume controls */}
+        <div className="hidden min-w-[140px] items-center justify-end gap-2 md:flex md:w-1/3">
+          <div className="flex w-32 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onVolumeChange(volume === 0 ? 1 : 0)}
+              aria-label={volume === 0 ? "取消静音" : "静音"}
+              title={volume === 0 ? "取消静音" : "静音"}
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              {volume === 0 ? (
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={volume}
+              onChange={(event) => onVolumeChange(Number(event.target.value))}
+              aria-label="音量"
+              aria-valuetext={`${volumePercent}%`}
+              className="coco-range flex-1"
+              style={
+                {
+                  "--range-progress": `${volumePercent}%`,
+                } as CSSProperties
+              }
+            />
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
