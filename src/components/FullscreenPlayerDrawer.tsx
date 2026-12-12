@@ -147,7 +147,9 @@ export function FullscreenPlayerDrawer({
         : false;
     const targetTop = Math.max(
       0,
-      activeLine.offsetTop - scroller.clientHeight / 3
+      activeLine.offsetTop +
+        activeLine.offsetHeight / 2 -
+        scroller.clientHeight / 2
     );
     const shouldAnimate = !trackChanged && !reducedMotion;
 
@@ -478,7 +480,7 @@ export function FullscreenPlayerDrawer({
               </div>
             </section>
 
-            {/* Right column: Left-aligned plain-text lyrics */}
+            {/* Right column: Centered plain-text lyrics */}
             <section
               className={cn(
                 "min-h-0 flex-1 flex-col md:flex md:h-[min(76vh,680px)]",
@@ -490,13 +492,13 @@ export function FullscreenPlayerDrawer({
                 className="provider-menu-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
               >
                 {lyricLoading ? (
-                  <div className="flex h-full items-center">
+                  <div className="flex h-full items-center justify-center text-center">
                     <p className="text-[14px] text-text-muted">正在加载歌词…</p>
                   </div>
                 ) : lyrics.length > 0 ? (
                   <div
                     key={trackKey ?? "empty"}
-                    className="flex flex-col items-start gap-5 py-[24vh]"
+                    className="flex flex-col items-center gap-5 py-[24vh]"
                   >
                     {lyrics.map((line, index) => {
                       const active = index === activeIndex;
@@ -509,7 +511,7 @@ export function FullscreenPlayerDrawer({
                           aria-label={`跳转到 ${formatTime(line.time)}：${line.text}`}
                           aria-current={active ? "true" : undefined}
                           className={cn(
-                            "block max-w-full cursor-pointer rounded-md text-left text-[22px] font-medium leading-[1.5] transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:text-[25px]",
+                            "block max-w-full cursor-pointer rounded-md text-center text-[22px] font-medium leading-[1.5] transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:text-[25px]",
                             active
                               ? "text-text-primary opacity-100"
                               : "text-text-primary/35 hover:text-text-primary/65"
@@ -521,7 +523,7 @@ export function FullscreenPlayerDrawer({
                     })}
                   </div>
                 ) : (
-                  <div className="flex h-full items-center">
+                  <div className="flex h-full items-center justify-center text-center">
                     <p className="text-[14px] text-text-muted">暂无歌词</p>
                   </div>
                 )}
