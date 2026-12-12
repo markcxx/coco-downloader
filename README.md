@@ -155,10 +155,16 @@ npm run build
 npx tsc --noEmit
 ```
 
-运行 `npm run dev` 后，在另一个终端探测所有 Web 渠道：
+运行 `npm run dev` 后，在另一个终端探测标为可用或不稳定的 Web 渠道：
 
 ```bash
 node scripts/probe-channels.mjs --base http://localhost:3000 --output /tmp/web-channel-status.json
+```
+
+要复核离线渠道，请使用 `COCO_PROBE_ALLOW_OFFLINE=1 npm run dev` 启动本地服务，再运行：
+
+```bash
+node scripts/probe-channels.mjs --include-offline --base http://localhost:3000 --output /tmp/web-channel-status.json
 ```
 
 Python 测试命令见 [桌面端文档](desktop/README.md#验证)。测试通过不代表第三方渠道实时可用；需要联网诊断时，可按 [工具说明](desktop/tools/README.md) 单独运行探测。

@@ -6,11 +6,11 @@ import ts from 'typescript';
 import * as channels from '../src/lib/music-channels.ts';
 
 // Compile the real route handler with deterministic network adapters.
-function loadRoute(name, dependencies) {
+function loadRoute(name, dependencies, env = {}) {
   const code = ts.transpileModule(fs.readFileSync(`src/app/api/${name}/route.ts`, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const context = { exports: {}, URL, console: { error() {} }, require(id) {
+  const context = { exports: {}, URL, process: { env }, console: { error() {} }, require(id) {
     if (id === 'next/server') return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } };
     if (id in dependencies) return dependencies[id];
     if (id === '@/lib/music-channels') return channels;
@@ -155,4 +155,27 @@ test('implicit searches use the registry default', async () => {
   });
   assert.equal((await handler(request('q=test'))).status, 200);
   assert.equal(selected, channels.DEFAULT_CHANNEL_ID);
+});
+
+test('only a server opt-in allows probing a registered offline channel', async () => {
+  const previous = process.env.COCO_PROBE_ALLOW_OFFLINE;
+  const selected = [];
+  const handler = loadRoute('search', {
+    '@/lib/providers': { getProvider(name) { selected.push(name); return { search: async () => [] }; } },
+    '@/lib/api-error': errors,
+  }, process.env);
+  const offline = request('q=test&provider=gdstudio-netease&include-offline=1');
+  try {
+    delete process.env.COCO_PROBE_ALLOW_OFFLINE;
+    assert.equal((await handler(offline)).status, 422);
+    process.env.COCO_PROBE_ALLOW_OFFLINE = '0';
+    assert.equal((await handler(offline)).status, 422);
+    process.env.COCO_PROBE_ALLOW_OFFLINE = '1';
+    assert.equal((await handler(offline)).status, 200);
+    assert.equal((await handler(request('q=test&provider=missing'))).status, 422);
+    assert.deepEqual(selected, ['gdstudio-netease']);
+  } finally {
+    if (previous === undefined) delete process.env.COCO_PROBE_ALLOW_OFFLINE;
+    else process.env.COCO_PROBE_ALLOW_OFFLINE = previous;
+  }
 });

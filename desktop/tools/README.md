@@ -51,7 +51,17 @@ npm run dev
 node scripts/probe-channels.mjs --base http://localhost:3000 --output /tmp/web-channel-status.json
 ```
 
-脚本使用两个关键词，每次取前两首，分别验证播放与下载响应，最多读取每个地址的前 4096 字节。源站入口跳过音频校验，每个渠道取一首检查歌词。报告中的状态码来自实际请求的接口；上游状态码可能出现在错误信息中。Web 接口会拒绝已标记离线的渠道。复核这些渠道时，可在本地临时将待测渠道设为 `unstable` 后重新运行；桌面探测始终直接调用适配器。
+默认只探测标为可用或不稳定的渠道。要检查离线渠道是否恢复，请使用以下命令启动本地服务，再在另一个终端运行探测：
+
+```bash
+COCO_PROBE_ALLOW_OFFLINE=1 npm run dev
+# 另一个终端
+node scripts/probe-channels.mjs --include-offline --base http://localhost:3000 --output /tmp/web-channel-status.json
+```
+
+若离线渠道的搜索仍返回 422，请确认启动 Web 服务的进程设置了上述环境变量。桌面探测直接调用适配器。
+
+脚本使用两个关键词，每次取前两首，分别验证播放与下载响应，最多读取每个地址的前 4096 字节。源站入口跳过音频校验，每个渠道取一首检查歌词。报告中的状态码来自实际请求的接口；上游状态码可能出现在错误信息中。
 
 ## 其他 Qt 工具
 

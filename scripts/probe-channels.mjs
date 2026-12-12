@@ -7,6 +7,7 @@ import { audioMimeFromSignature } from '../src/lib/audio-signature.ts';
 const { values } = parseArgs({ options: {
   base: { type: 'string', default: 'http://localhost:3000' },
   output: { type: 'string' },
+  'include-offline': { type: 'boolean', default: false },
 } });
 const queries = ['周杰伦 晴天', '陈奕迅'];
 
@@ -39,7 +40,8 @@ async function prefix(response) {
   return { bytesRead: size, mime };
 }
 
-async function probe(provider) {
+async function probe(channel) {
+  const provider = channel.id;
   const steps = [];
   async function step(name, url, validate, detail) {
     const started = Date.now();
@@ -74,6 +76,10 @@ async function probe(provider) {
         throw Error('Invalid search item schema');
       }
     }, { query });
+    if (channel.availability === 'offline' && steps.at(-1).status === 422) {
+      console.warn(`${provider}: HTTP 422，离线渠道未探测。请使用 COCO_PROBE_ALLOW_OFFLINE=1 重新启动本地 Web 服务。`);
+      break;
+    }
     for (const item of result?.items.slice(0, 2) || []) {
       const detail = { query, title: item.title };
       const params = { id: item.id };
@@ -98,9 +104,9 @@ async function probe(provider) {
 
 const channels = MUSIC_PLATFORMS.flatMap(platform => platform.channels);
 const results = [];
-const queue = [...channels];
+const queue = channels.filter(channel => values['include-offline'] || channel.availability !== 'offline');
 await Promise.all(Array.from({ length: 4 }, async () => {
-  while (queue.length) results.push(await probe(queue.shift().id));
+  while (queue.length) results.push(await probe(queue.shift()));
 }));
 const json = JSON.stringify(results.sort((a, b) => a.provider.localeCompare(b.provider)), null, 2) + '\n';
 if (values.output) await writeFile(values.output, json);
