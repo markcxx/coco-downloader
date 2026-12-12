@@ -94,7 +94,7 @@ test('drawer lists every status and preserves browser download links', () => {
   const drawer = loadDrawer(loadHistory(storage()));
   const tasks = ['completed', 'error', 'handed-off', 'pending', 'downloading', 'browser-ready'].map((status, index) => task(status, { startTime: index + 1, sourceUrl: `https://audio.example/${status}.mp3` }));
   tasks.push(task('error', { id: 'later', startTime: 7, musicItem: { ...task('error').musicItem, title: 'Later error' } }));
-  const props = { tasks, isOpen: true, onOpen() {}, onClose() {}, onRemoveTask() {}, onClearCompleted() {}, onBrowserHandoff() {} };
+  const props = { tasks, isOpen: true, onClose() {}, onRemoveTask() {}, onClearCompleted() {}, onBrowserHandoff() {} };
   const html = renderToStaticMarkup(drawer(props));
   for (const status of ['pending', 'downloading', 'browser-ready', 'completed', 'error', 'handed-off']) {
     assert.ok(html.includes(`Song ${status}`));

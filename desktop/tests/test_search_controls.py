@@ -105,6 +105,23 @@ class SearchControlTests(unittest.TestCase):
             self.assertEqual(home.currentItems[-1].title, "Track40.ogg")
             self.assertIsNone(home.songListWidget._load_more_button)
 
+    def test_commons_shows_empty_state_after_two_filtered_pages(self):
+        home = HomeInterface()
+        self.addCleanup(home.deleteLater)
+        home.show()
+        first = SearchPage([], next_offset=20, continuation="gsroffset||")
+        home._on_search_finished("track", "commons", home.searchRequestId, 0, first)
+        APP.processEvents()
+        self.assertTrue(home.songListWidget._load_more_button.isVisible())
+        self.assertFalse(home.placeholderWidget.isVisible())
+
+        home._on_search_finished("track", "commons", home.searchRequestId, 20, SearchPage([]))
+        self.assertIsNone(home.songListWidget._load_more_button)
+        self.assertTrue(home.placeholderWidget.titleLabel.isVisible())
+        self.assertEqual(home.placeholderWidget.titleLabel.text(), home.tr("没有找到结果"))
+        self.assertFalse(home.songListWidget.isVisible())
+        self.assertFalse(home.resultTitleLabel.isVisible())
+
     def test_home_constructs_without_player(self):
         home = HomeInterface()
         self.assertFalse(hasattr(home, "_on_song_play_requested"))
