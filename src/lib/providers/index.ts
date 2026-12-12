@@ -12,7 +12,12 @@ import { JianbinProvider } from './impl/jianbin';
 import { GDStudioProvider } from './impl/gdstudio';
 import { GequkeProvider } from './impl/gequke';
 
+import { AudiusProvider } from './impl/audius';
+import { CommonsProvider } from './impl/commons';
+
 const providers: Record<string, MusicProvider> = {
+  audius: new AudiusProvider(),
+  commons: new CommonsProvider(),
   netease: new NeteaseOfficialProvider(),
   qq: new QQProvider(),
   kugou: new KugouProvider(),

@@ -107,6 +107,8 @@ def resolve_source_page(item: MusicItem) -> str:
 def get_item_lyric(item: MusicItem) -> LyricData:
     channel = canonical_provider_id(item.provider)
     provider = get_provider(channel)
+    if not get_channel(channel).lyrics:
+        return LyricData(item.id, channel, [], "")
     platform = get_platform(channel).id
     song_id = (
         item.id if channel.startswith("at38-") or channel == "gdstudio-netease" else ""

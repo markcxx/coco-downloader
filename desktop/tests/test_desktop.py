@@ -72,6 +72,8 @@ class DesktopTests(unittest.TestCase):
                 expected[channel_id] = (status.group(1), note.group(1) if note else "")
         actual = {c.id: (c.availability, c.availability_note) for p in MUSIC_PLATFORMS for c in p.channels}
         self.assertEqual(actual, expected)
+        no_lyrics = set(re.findall(r"\{ id: '([^']+)'[^{}]*?lyrics: 'unavailable'", web))
+        self.assertEqual(no_lyrics, {c.id for p in MUSIC_PLATFORMS for c in p.channels if not c.lyrics})
 
         card = SearchCard()
         self.addCleanup(card.deleteLater)
