@@ -5,7 +5,7 @@ import { getChannelAvailability, isChannelSelectable, MUSIC_PLATFORMS, resolveDe
 
 test('registry exposes audited statuses and rejects unknown and offline channels', () => {
   const channels = MUSIC_PLATFORMS.flatMap(platform => platform.channels);
-  assert.equal(channels.length, 17);
+  assert.equal(channels.length, 15);
   for (const channel of channels) {
     assert.match(channel.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(['available', 'unstable', 'offline'].includes(channel.availability));

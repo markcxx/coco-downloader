@@ -10,7 +10,6 @@ const { values } = parseArgs({ options: {
   provider: { type: 'string' },
   'include-offline': { type: 'boolean', default: false },
 } });
-const catalogQueries = ['piano', 'violin'];
 const queries = ['周杰伦 晴天', '陈奕迅'];
 
 function classify(message, status) {
@@ -52,7 +51,6 @@ async function probe(channel) {
     try {
       const audio = name.endsWith('-audio');
       const headers = audio ? { Range: 'bytes=0-4095' } : {};
-      if (audio && provider === 'commons') headers['User-Agent'] = 'CoCo-Downloader/0.2 (https://github.com/markcxx/coco-downloader)';
       const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers });
       entry.status = response.status;
       if (audio && !response.ok) { await response.body?.cancel(); throw Error('HTTP ' + response.status); }
@@ -65,7 +63,6 @@ async function probe(channel) {
         entry.samples = data.items.slice(0, 2).map(({ title, artist, album, cover, duration }) =>
           ({ title, artist, album, hasCover: Boolean(cover), duration }));
       }
-      if (name === 'lyric' && data.supported === false) entry.supported = false;
       entry.ok = true;
       return data;
     } catch (error) {
@@ -77,7 +74,7 @@ async function probe(channel) {
     return new URL('/api/' + route + '?' + new URLSearchParams({ provider, ...params }), values.base);
   }
   let checkedLyric = false;
-  for (const query of (['audius', 'commons'].includes(provider) ? catalogQueries : queries)) {
+  for (const query of queries) {
     const result = await step('search', api('search', { q: query }), data => {
       if (!Array.isArray(data.items)) throw Error('Invalid items schema');
       if (!data.items.length) throw Error('Empty results');
@@ -96,9 +93,7 @@ async function probe(channel) {
       if (!checkedLyric) {
         checkedLyric = true;
         await step('lyric', api('lyric', params), data => {
-          if (channel.lyrics === 'unavailable') {
-            if (data.supported !== false || data.lrc !== '' || data.lines?.length !== 0) throw Error('Invalid lyric capability');
-          } else if (!data.lrc && !data.lines?.length) throw Error('Empty lyrics');
+          if (!data.lrc && !data.lines?.length) throw Error('Empty lyrics');
         }, detail);
       }
       for (const route of ['url', 'download']) {
@@ -108,9 +103,6 @@ async function probe(channel) {
         }, detail);
         if (info && info.delivery !== 'source-page') {
           await step(route + '-audio', info.url, () => {}, detail);
-          if (provider === 'commons' && steps.at(-1).status === 429) {
-            return { provider, downloadMode: channel.download, steps };
-          }
         }
       }
     }

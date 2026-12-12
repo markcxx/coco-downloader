@@ -235,9 +235,9 @@ export function SearchResultsSection({
 
         {loading ? (
           <SearchStatus state="loading" />
-        ) : results.length > 0 || hasMore ? (
+        ) : results.length > 0 ? (
           <>
-            {results.length > 0 && <SongList
+            <SongList
               items={visibleResults}
               selectedIds={selectedIds}
               onToggle={onToggleSelection}
@@ -293,7 +293,7 @@ export function SearchResultsSection({
                   </SongRowActions>
                 );
               }}
-            />}
+            />
 
             {error ? (
               <SearchStatus

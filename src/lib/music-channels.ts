@@ -9,7 +9,6 @@ export type MusicChannel = {
   badges: string[];
   download: 'direct' | 'browser' | 'source-page';
   preview: boolean;
-  lyrics?: 'unavailable';
   availability: ChannelAvailability;
   availabilityNote?: string;
   checkedAt?: string;
@@ -52,12 +51,6 @@ export const MUSIC_PLATFORMS: MusicPlatform[] = [
       { id: 'gequhai', name: '歌曲海', description: '搜索歌曲海曲库，支持在线播放。下载需逐首交给浏览器处理。', badges: ['浏览器下载', '网页不支持批量'], download: 'browser', preview: true, availability: 'offline', availabilityNote: '歌曲页可返回歌词，音频接口返回 403；搜索或详情页也会返回 502。', checkedAt },
       { id: 'gequke', name: '歌曲客', description: '搜索歌曲客曲库，使用酷我 MP3 直链播放。下载需逐首交给浏览器处理。', badges: ['MP3直链', '浏览器下载', '网页不支持批量'], download: 'browser', preview: true, availability: 'offline', availabilityNote: '源站及搜索入口返回 502，未取得可解析的歌曲页。', checkedAt },
       { id: 'livepoo', name: '力音 · 网盘下载', description: '通过源站提供的网盘入口保存歌曲，不支持试听或自动批量下载。', badges: ['前往源站', '不支持试听 / 批量'], download: 'source-page', preview: false, availability: 'offline', availabilityNote: '原音乐搜索地址现返回 ModZoo 软件目录，已无歌曲或网盘入口。', checkedAt },
-    ],
-  },
-  {
-    id: 'open-audio', name: '开放音乐', channels: [
-      { id: 'audius', name: 'Audius', description: '搜索作者开放免费下载的曲目，在线播放或下载作者提供的音频。此接口不提供歌词。', badges: ['浏览器下载'], download: 'browser', preview: true, lyrics: 'unavailable', availability: 'unstable', availabilityNote: '部分音频节点连接中断，可稍后重试。', checkedAt },
-      { id: 'commons', name: 'Wikimedia Commons', description: '搜索共享资源中的音频原件，按文件页注明的许可使用。此接口不提供歌词。', badges: ['浏览器下载'], download: 'browser', preview: true, lyrics: 'unavailable', availability: 'unstable', availabilityNote: '共享资源原件服务器会返回 429，请稍后重试。', checkedAt },
     ],
   },
   { id: 'migu', name: '咪咕音乐', channels: [], unavailableReason: '可匿名搜索和试听部分歌曲；官方下载功能需要登录。' },

@@ -71,7 +71,7 @@ function lyricRoute(primary, embedded) {
   class Lyrics { async getLyric(id) { return primary(id); } }
   return loadRoute('lyric', {
     '@/lib/providers': { getProvider() { return { getLyric: embedded }; } },
-    '@/lib/music-channels': { getMusicChannel: channels.getMusicChannel, getMusicPlatform: () => ({ id: 'netease' }) },
+    '@/lib/music-channels': { getMusicPlatform: () => ({ id: 'netease' }) },
     '@/lib/lyrics/netease': { NeteaseLyrics: Lyrics }, '@/lib/lyrics/qq': {},
     '@/lib/lyrics/kugou': {}, '@/lib/lyrics/kuwo': {},
   });
@@ -177,19 +177,5 @@ test('only a server opt-in allows probing a registered offline channel', async (
   } finally {
     if (previous === undefined) delete process.env.COCO_PROBE_ALLOW_OFFLINE;
     else process.env.COCO_PROBE_ALLOW_OFFLINE = previous;
-  }
-});
-
-test('catalogs without a lyric endpoint return an explicit empty lyric response', async () => {
-  const handler = loadRoute('lyric', {
-    '@/lib/providers': {}, '@/lib/lyrics/netease': {}, '@/lib/lyrics/qq': {}, '@/lib/lyrics/kugou': {}, '@/lib/lyrics/kuwo': {},
-  });
-  for (const channel of ['audius', 'commons']) {
-    const { body, status } = await handler(request('id=1&provider=' + channel));
-    assert.equal(status, 200);
-    assert.equal(body.provider, channel);
-    assert.equal(body.supported, false);
-    assert.equal(body.lines.length, 0);
-    assert.equal(body.lrc, '');
   }
 });

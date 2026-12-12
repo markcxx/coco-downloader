@@ -2,7 +2,7 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
-from app.models.music import LyricData, MusicItem, PlayInfo, SearchPage
+from app.models.music import LyricData, MusicItem, PlayInfo
 
 
 class MusicProvider(ABC):
@@ -11,10 +11,6 @@ class MusicProvider(ABC):
     @abstractmethod
     def search(self, query: str, limit: int = 20, offset: int = 0) -> list[MusicItem]:
         raise NotImplementedError
-
-    def search_page(self, query: str, limit: int = 20, offset: int = 0, continuation: str | None = None) -> SearchPage:
-        items = self.search(query, limit, offset)
-        return SearchPage(items, offset + limit if len(items) >= limit else None)
 
     @abstractmethod
     def get_play_info(self, song_id: str, extra: dict[str, Any] | None = None) -> PlayInfo:

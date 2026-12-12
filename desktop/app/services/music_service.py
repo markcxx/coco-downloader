@@ -3,7 +3,7 @@
 from dataclasses import replace
 from urllib.parse import parse_qs, unquote, urlparse
 
-from app.models.music import MusicItem, LyricData, PlayInfo, SearchPage
+from app.models.music import MusicItem, LyricData, PlayInfo
 from app.services.channels import get_channel, get_platform
 from app.services.providers import canonical_provider_id, get_provider
 from app.services.lyrics import NeteaseLyrics, QQLyrics, KugouLyrics, KuwoLyrics
@@ -22,17 +22,11 @@ def check_access(extra: dict, usage: str) -> None:
 def search_music(
     channel: str, query: str, limit: int = 20, offset: int = 0
 ) -> list[MusicItem]:
-    return search_music_page(channel, query, limit, offset).items
-
-
-def search_music_page(
-    channel: str, query: str, limit: int = 20, offset: int = 0, continuation: str | None = None,
-) -> SearchPage:
     channel = canonical_provider_id(channel)
     get_channel(channel)
     query = query.strip()
     if not query:
-        return SearchPage([])
+        return []
     limit, offset = min(50, max(1, int(limit))), max(0, int(offset))
     defaults = {}
     if channel == "netease":
@@ -44,11 +38,10 @@ def search_music_page(
                 {"value": "lossless", "label": "无损音质", "format": "flac/mp3"},
             ],
         }
-    page = get_provider(channel).search_page(query, limit, offset, continuation)
-    return replace(page, items=[
+    return [
         replace(i, extra={**defaults, **i.extra, "title": i.title, "artist": i.artist})
-        for i in page.items[:limit]
-    ])
+        for i in get_provider(channel).search(query, limit, offset)
+    ][:limit]
 
 
 def resolve_channel_download_info(
@@ -114,8 +107,6 @@ def resolve_source_page(item: MusicItem) -> str:
 def get_item_lyric(item: MusicItem) -> LyricData:
     channel = canonical_provider_id(item.provider)
     provider = get_provider(channel)
-    if not get_channel(channel).lyrics:
-        return LyricData(item.id, channel, [], "")
     platform = get_platform(channel).id
     song_id = (
         item.id if channel.startswith("at38-") or channel == "gdstudio-netease" else ""

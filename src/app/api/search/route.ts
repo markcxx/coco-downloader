@@ -25,12 +25,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const provider = getProvider(resolvedProviderName);
-    if (provider.searchPage) {
-      const continuation = searchParams.get('continue') ?? undefined;
-      return NextResponse.json(await provider.searchPage(q, limit, offset, continuation));
-    }
-    return NextResponse.json({ items: await provider.search(q, limit, offset) });
+    const items = await getProvider(resolvedProviderName).search(q, limit, offset);
+    return NextResponse.json({ items });
   } catch (error) {
     return NextResponse.json({ error: providerErrorMessage(error) }, { status: 502 });
   }

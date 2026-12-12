@@ -12,17 +12,18 @@ from qfluentwidgets import Action, CommandBarView, FluentIcon, InfoBar, InfoBarP
 from ..common.style_sheet import StyleSheet
 from ..common.signal_bus import signalBus
 from ..components import DownloadOptionDialog, PlaceholderWidget, SearchCard, SongInfo, SongListWidget
-from ..models.music import MusicItem, SearchPage
+from ..models.music import MusicItem
 from ..services.errors import (
     NETWORK_ERROR_HTTP_STATUS,
     NETWORK_ERROR_REDIRECT,
     NETWORK_ERROR_TIMEOUT,
     ProviderNetworkError,
 )
+from ..services.music_search_service import search_music
 from ..services.thread_lifecycle import retain_thread
 from ..services.providers import PROVIDER_DISPLAY_NAMES
 from ..services.channels import get_channel, supports_paging
-from ..services.music_service import resolve_source_page, search_music_page
+from ..services.music_service import resolve_source_page
 
 PAGE_SIZE = 20
 
@@ -30,7 +31,7 @@ PAGE_SIZE = 20
 class MusicSearchThread(QThread):
     """Search music without blocking the UI thread."""
 
-    searchFinished = pyqtSignal(str, str, int, int, object)
+    searchFinished = pyqtSignal(str, str, int, int, list)
     searchFailed = pyqtSignal(str, str, int, int, str, str)
 
     def __init__(
@@ -41,7 +42,6 @@ class MusicSearchThread(QThread):
             limit: int = PAGE_SIZE,
             offset: int = 0,
             parent=None,
-            continuation: str | None = None,
     ):
         super().__init__(parent)
         self.keyword = keyword
@@ -49,12 +49,11 @@ class MusicSearchThread(QThread):
         self.request_id = request_id
         self.limit = limit
         self.offset = offset
-        self.continuation = continuation
 
     def run(self):
         try:
-            page = search_music_page(self.platform, self.keyword, self.limit, self.offset, self.continuation)
-            self.searchFinished.emit(self.keyword, self.platform, self.request_id, self.offset, page)
+            items = search_music(self.keyword, self.platform, limit=self.limit, offset=self.offset)
+            self.searchFinished.emit(self.keyword, self.platform, self.request_id, self.offset, items)
         except ProviderNetworkError as error:
             self.searchFailed.emit(
                 self.keyword,
@@ -133,8 +132,7 @@ class HomeInterface(ScrollArea):
         self.searchRequestId = 0
         self.currentKeyword = ""
         self.currentPlatform = ""
-        self.currentOffset = None
-        self.continuation = None
+        self.currentOffset = 0
         self.currentItems: list[MusicItem] = []
         self.isLoadingMore = False
 
@@ -180,8 +178,7 @@ class HomeInterface(ScrollArea):
         request_id = self.searchRequestId
         self.currentKeyword = keyword
         self.currentPlatform = platform
-        self.currentOffset = None
-        self.continuation = None
+        self.currentOffset = 0
         self.currentItems = []
         self.isLoadingMore = False
         self.placeholderWidget.set_content_visible(False)
@@ -204,7 +201,7 @@ class HomeInterface(ScrollArea):
             platform: str,
             request_id: int,
             offset: int,
-            page: SearchPage,
+            items: list[MusicItem],
     ):
         """Render search results"""
         if request_id != self.searchRequestId:
@@ -213,19 +210,11 @@ class HomeInterface(ScrollArea):
         self.searchCard.set_controls_enabled(True)
         self.searchCard.set_searching(False)
         self.isLoadingMore = False
-        self.currentOffset = page.next_offset
-        self.continuation = page.continuation
-        has_more = self._supports_paging(platform) and page.next_offset is not None
-        items = page.items
-        if offset > 0 and self.songListWidget is not None:
-            self.songListWidget.set_loading_more(False)
-            self.currentItems.extend(items)
-            self.songListWidget.append_songs([self._to_song_info(item) for item in items])
-            self._set_load_more_visible(has_more)
-            if self.currentItems or has_more:
-                return
+        if offset > 0 and (self.currentItems or items):
+            self._append_more_results(items)
+            return
 
-        if not items and not has_more:
+        if not items:
             InfoBar.warning(title=self.tr("暂无结果"), content=self.tr("未找到歌曲，或第三方渠道暂不可用，请更换关键词或渠道。"),
                             duration=5000, parent=self.window(), position=InfoBarPosition.TOP)
             self._clear_song_list()
@@ -244,7 +233,8 @@ class HomeInterface(ScrollArea):
         self.currentItems = list(items)
         self.placeholderWidget.hide()
         self._set_song_list(songs)
-        self._set_load_more_visible(has_more)
+        self.currentOffset = len(items)
+        self._set_load_more_visible(self._supports_paging(platform) and len(items) == PAGE_SIZE)
 
     def _on_search_failed(
             self,
@@ -321,7 +311,7 @@ class HomeInterface(ScrollArea):
 
     def _on_load_more(self):
         """Load next page for providers that support paging"""
-        if self.isLoadingMore or self.currentOffset is None or not self._supports_paging(self.currentPlatform):
+        if self.isLoadingMore or not self._supports_paging(self.currentPlatform):
             return
         if not self.currentKeyword or self.songListWidget is None:
             return
@@ -338,13 +328,30 @@ class HomeInterface(ScrollArea):
             PAGE_SIZE,
             self.currentOffset,
             self,
-            continuation=self.continuation,
         )
         thread.searchFinished.connect(self._on_search_finished)
         thread.searchFailed.connect(self._on_search_failed)
         retain_thread(thread)
         self.searchThread = thread
         thread.start()
+
+    def _append_more_results(self, items: list[MusicItem]) -> None:
+        """Append paged results to the existing song list"""
+        self.searchCard.set_controls_enabled(True)
+        self.searchCard.set_searching(False)
+        if self.songListWidget is None:
+            return
+
+        self.songListWidget.set_loading_more(False)
+        if not items:
+            self._set_load_more_visible(False)
+            return
+
+        songs = [self._to_song_info(item) for item in items]
+        self.currentItems.extend(items)
+        self.songListWidget.append_songs(songs)
+        self.currentOffset += len(items)
+        self._set_load_more_visible(len(items) == PAGE_SIZE)
 
     def _set_load_more_visible(self, visible: bool) -> None:
         if self.songListWidget is not None:

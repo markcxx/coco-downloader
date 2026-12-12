@@ -19,7 +19,7 @@ class MusicServiceTests(unittest.TestCase):
         ).read_text()
         web_ids = set(re.findall(r"\bid: '([^']+)'", web))
         self.assertEqual(web_ids, {p.id for p in MUSIC_PLATFORMS} | set(PROVIDERS))
-        self.assertEqual(len(PROVIDERS), 17)
+        self.assertEqual(len(PROVIDERS), 15)
         for key in ("migu", "missing"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 get_provider(key)

@@ -14,7 +14,6 @@ class Channel:
     name: str
     delivery: str = "audio"
     paged: bool = False
-    lyrics: bool = True
     availability: Literal["available", "unstable", "offline"] = "available"
     availability_note: str = ""
 
@@ -108,12 +107,6 @@ MUSIC_PLATFORMS = (
             ),
         ),
     ),
-    Platform("open-audio", "开放音乐", (
-        Channel("audius", "Audius", paged=True, lyrics=False, availability="unstable",
-                availability_note="部分音频节点连接中断，可稍后重试。"),
-        Channel("commons", "Wikimedia Commons", paged=True, lyrics=False, availability="unstable",
-                availability_note="共享资源原件服务器会返回 429，请稍后重试。"),
-    )),
     Platform("migu", "咪咕音乐", (), unavailable_reason="可匿名搜索和试听部分歌曲；官方下载功能需要登录。"),
 )
 

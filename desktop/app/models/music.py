@@ -16,13 +16,6 @@ class MusicItem:
 
 
 @dataclass(frozen=True)
-class SearchPage:
-    items: list[MusicItem]
-    next_offset: int | None = None
-    continuation: str | None = None
-
-
-@dataclass(frozen=True)
 class PlayInfo:
     url: str
     type: str
