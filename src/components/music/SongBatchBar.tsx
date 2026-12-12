@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Loader2, Trash2 } from "lucide-react";
@@ -35,16 +35,31 @@ export function SongBatchBar({
     serverSnapshot
   );
 
+  const onClearRef = useRef(onClear);
+
   useEffect(() => {
-    if (count <= 0) return;
+    onClearRef.current = onClear;
+  }, [onClear]);
+
+  const hasSelection = count > 0;
+
+  useEffect(() => {
+    if (!hasSelection) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClear();
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (
+        document.querySelector(
+          '[aria-modal="true"], [role="dialog"], [role="alertdialog"], dialog[open], .ant-select-dropdown:not(.ant-select-dropdown-hidden)'
+        )
+      ) {
+        return;
       }
+      event.preventDefault();
+      onClearRef.current();
     };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [count, onClear]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [hasSelection]);
 
   if (!mounted) return null;
 

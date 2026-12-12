@@ -41,6 +41,11 @@ export function DonationModal({ isOpen, onClose }: DonationModalProps) {
       ref={dialogRef}
       aria-label="支持作者"
       className={styles.dialog}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

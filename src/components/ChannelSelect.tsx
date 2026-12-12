@@ -108,6 +108,7 @@ export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         closeAndReturnFocus();
       }
     };

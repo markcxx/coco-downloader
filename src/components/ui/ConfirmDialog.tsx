@@ -66,6 +66,7 @@ export function ConfirmDialog({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         if (!busyRef.current) onCancelRef.current();
         return;
       }
