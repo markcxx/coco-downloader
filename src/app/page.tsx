@@ -174,8 +174,11 @@ export default function Home() {
           query={query}
           onQueryChange={setQuery}
           onSubmit={handleSearch}
+          onSelectTerm={(term) => void performSearch(term)}
           provider={provider}
           onChangeChannel={changeChannel}
+          history={searchHistory}
+          onRemoveHistory={removeHistory}
           results={results}
           visibleResults={visibleResults}
           resultFilter={resultFilter}

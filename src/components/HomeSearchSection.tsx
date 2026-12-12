@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Flame, History, X } from "lucide-react";
+import { type FormEvent } from "react";
+import { Flame } from "lucide-react";
 import {
   getChannelAvailability,
   getMusicChannel,
@@ -11,6 +11,7 @@ import { BrowserDownloadNotice } from "./BrowserDownloadNotice";
 import { ChannelSelect } from "./ChannelSelect";
 import { HomeHero } from "./HomeHero";
 import { SearchField } from "./SearchField";
+import { SearchHistoryChips, useSearchHistoryFocus } from "./SearchHistoryChips";
 import { StatusBadge } from "./ui/StatusBadge";
 
 const HOT_KEYWORDS = ["周杰伦", "林俊杰", "陈奕迅", "孙燕姿"] as const;
@@ -40,46 +41,18 @@ export function HomeSearchSection({
   busy,
   channelDisabled,
 }: HomeSearchSectionProps) {
-  const [searchFocused, setSearchFocused] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
+  const {
+    focused: searchFocused,
+    setFocused: setSearchFocused,
+    inputRef,
+    chipsRef,
+    handleBlur,
+    handleKeyDown: handleEscape,
+  } = useSearchHistoryFocus();
 
   const activeChannel = getMusicChannel(provider);
   const activePlatform = getMusicPlatform(provider);
   const availability = getChannelAvailability(provider);
-
-  useEffect(() => {
-    if (!searchFocused) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (inputRef.current?.contains(target) || chipsRef.current?.contains(target)) {
-        return;
-      }
-      setSearchFocused(false);
-    };
-    document.addEventListener("pointerdown", handlePointerDown, true);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown, true);
-    };
-  }, [searchFocused]);
-
-  const handleBlur = (event: FocusEvent<HTMLElement>) => {
-    const next = event.relatedTarget as Node | null;
-    if (next && (inputRef.current?.contains(next) || chipsRef.current?.contains(next))) {
-      return;
-    }
-    setSearchFocused(false);
-  };
-
-  const handleEscape = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    setSearchFocused(false);
-    if (event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.blur();
-    }
-  };
 
   const selectTerm = (term: string) => {
     setSearchFocused(false);
@@ -89,45 +62,16 @@ export function HomeSearchSection({
   const chips =
     history.length > 0 ? (
       searchFocused ? (
-        <div
-          ref={chipsRef}
+        <SearchHistoryChips
+          containerRef={chipsRef}
+          history={history}
+          busy={busy}
+          onSelect={selectTerm}
+          onRemove={onRemoveHistory}
           onBlur={handleBlur}
           onKeyDown={handleEscape}
-          role="group"
-          aria-label="搜索历史"
-          className="flex flex-wrap items-center justify-center gap-2 text-xs"
-        >
-          <span className="inline-flex items-center gap-1 font-medium text-text-muted">
-            <History className="h-3.5 w-3.5" aria-hidden="true" />
-            搜索历史
-          </span>
-          {history.slice(0, 6).map((term) => (
-            <div
-              key={term}
-              className="inline-flex max-w-full items-center rounded-full border border-border-subtle bg-surface-subtle text-text-primary transition-colors hover:border-border hover:bg-surface-hover"
-            >
-              <button
-                type="button"
-                disabled={busy}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => selectTerm(term)}
-                className="max-w-[200px] cursor-pointer truncate py-1.5 pl-3 pr-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
-              >
-                {term}
-              </button>
-              <button
-                type="button"
-                aria-label={`删除搜索历史：${term}`}
-                title="删除搜索历史"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onRemoveHistory(term)}
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </div>
-          ))}
-        </div>
+          className="justify-center"
+        />
       ) : null
     ) : (
       <div
