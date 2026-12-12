@@ -29,6 +29,7 @@ export function SongList({
   playing,
   resolvingId,
   onPlay,
+  isPreviewDisabled,
   renderActions,
   showIndex = false,
   emptyText = "暂无歌曲",
@@ -41,6 +42,7 @@ export function SongList({
   playing?: boolean;
   resolvingId?: string | null;
   onPlay?: (item: MusicItem) => void;
+  isPreviewDisabled?: (item: MusicItem) => boolean;
   renderActions?: (item: MusicItem) => ReactNode;
   showIndex?: boolean;
   emptyText?: string;
@@ -86,6 +88,7 @@ export function SongList({
         const active =
           activeMusic?.id === item.id &&
           activeMusic?.provider === item.provider;
+        const previewDisabled = Boolean(isPreviewDisabled?.(item));
 
         return (
           <div
@@ -97,7 +100,9 @@ export function SongList({
               active && styles.active,
               !selectable && !showIndex && styles.noLeading
             )}
-            onDoubleClick={() => onPlay?.(item)}
+            onDoubleClick={() => {
+              if (!previewDisabled) onPlay?.(item);
+            }}
           >
             {(selectable || showIndex) && (
               <span role="cell" className={styles.leading}>
@@ -119,11 +124,13 @@ export function SongList({
                 className={styles.cover}
                 onClick={(event) => {
                   event.stopPropagation();
-                  onPlay?.(item);
+                  if (!previewDisabled) onPlay?.(item);
                 }}
                 onDoubleClick={(event) => event.stopPropagation()}
-                disabled={!onPlay}
-                aria-label={`播放${item.title}`}
+                disabled={!onPlay || previewDisabled}
+                aria-label={
+                  previewDisabled ? "此渠道不支持试听" : `播放${item.title}`
+                }
               >
                 <Artwork url={item.cover} />
                 <span
@@ -302,13 +309,15 @@ export function SongListToolbar({
   children,
   query,
   onQueryChange,
+  className,
 }: {
   children: ReactNode;
   query: string;
   onQueryChange: (value: string) => void;
+  className?: string;
 }) {
   return (
-    <div className={styles.toolbar}>
+    <div className={cn(styles.toolbar, className)}>
       <div className={styles.toolbarActions}>{children}</div>
       <SearchField
         size="compact"

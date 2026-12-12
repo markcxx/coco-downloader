@@ -71,6 +71,14 @@
   cursor: pointer;
 }
 
+.cover:disabled {
+  cursor: default;
+}
+
+.cover:disabled .coverOverlay {
+  display: none;
+}
+
 .cover:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -181,6 +189,10 @@
 .actions > button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.actions > button[aria-pressed="true"] {
+  color: var(--primary);
 }
 
 .actions > button:hover {

@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import {
   MUSIC_PLATFORMS,
@@ -15,6 +23,11 @@ import { StatusBadge, type ChannelStatus } from "./ui/StatusBadge";
 export type ChannelAvailability = {
   status: ChannelStatus;
   note?: string;
+};
+
+export type ChannelSelectHandle = {
+  open: () => void;
+  focus: () => void;
 };
 
 export interface ChannelSelectProps {
@@ -39,13 +52,17 @@ function useIsMobileViewport() {
   return isMobile;
 }
 
-export function ChannelSelect({
-  value,
-  onChange,
-  disabled = false,
-  getAvailability,
-  size = "default",
-}: ChannelSelectProps) {
+export const ChannelSelect = forwardRef<ChannelSelectHandle, ChannelSelectProps>(
+  function ChannelSelect(
+    {
+      value,
+      onChange,
+      disabled = false,
+      getAvailability,
+      size = "default",
+    },
+    ref
+  ) {
   const activePlatform = getMusicPlatform(value);
   const activeChannel = getMusicChannel(value);
 
@@ -103,26 +120,45 @@ export function ChannelSelect({
     };
   }, [open, isMobile, closeAndReturnFocus]);
 
+  const openPopover = useCallback(() => {
+    if (disabled) return;
+    const targetPlatformId =
+      activePlatform?.id || MUSIC_PLATFORMS[0]?.id || "netease";
+    setSelectedPlatformId(targetPlatformId);
+
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom - 20;
+      const above = rect.top - 20;
+      const useAbove = below < 300 && above > below;
+      const alignRight = window.innerWidth - rect.left < 520 && rect.right > 520;
+      setPlacement({
+        above: useAbove,
+        alignRight,
+        maxHeight: Math.max(220, Math.min(440, useAbove ? above : below)),
+      });
+    }
+    setOpen(true);
+  }, [disabled, activePlatform?.id]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      open: () => {
+        triggerRef.current?.focus();
+        openPopover();
+      },
+      focus: () => {
+        triggerRef.current?.focus();
+      },
+    }),
+    [openPopover]
+  );
+
   const openMenu = () => {
     if (disabled) return;
     if (!open) {
-      const targetPlatformId =
-        activePlatform?.id || MUSIC_PLATFORMS[0]?.id || "netease";
-      setSelectedPlatformId(targetPlatformId);
-
-      const rect = rootRef.current?.getBoundingClientRect();
-      if (rect) {
-        const below = window.innerHeight - rect.bottom - 20;
-        const above = rect.top - 20;
-        const useAbove = below < 300 && above > below;
-        const alignRight = window.innerWidth - rect.left < 520 && rect.right > 520;
-        setPlacement({
-          above: useAbove,
-          alignRight,
-          maxHeight: Math.max(220, Math.min(440, useAbove ? above : below)),
-        });
-      }
-      setOpen(true);
+      openPopover();
     } else {
       setOpen(false);
     }
@@ -253,7 +289,7 @@ export function ChannelSelect({
       ref={rootRef}
       className={cn(
         "relative shrink-0",
-        size === "compact" ? "min-w-[148px] max-w-[220px]" : "min-w-[172px] sm:max-w-[240px]"
+        size === "compact" ? "min-w-[148px] sm:max-w-[220px]" : "min-w-[172px] sm:max-w-[240px]"
       )}
     >
       <button
@@ -437,4 +473,4 @@ export function ChannelSelect({
       ) : null}
     </div>
   );
-}
+});
