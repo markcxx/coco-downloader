@@ -35,8 +35,13 @@ export function QualitySelectModal({
   onConfirm,
 }: QualitySelectModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
   const titleId = useId();
   const descriptionId = useId();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -49,7 +54,7 @@ export function QualitySelectModal({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       handleFocusTrapKeyDown(event, panelRef.current);
@@ -61,7 +66,7 @@ export function QualitySelectModal({
       document.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return (
     <AnimatePresence>

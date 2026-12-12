@@ -41,8 +41,18 @@ export function ConfirmDialog({
     serverSnapshot
   );
   const dialogRef = React.useRef<HTMLDivElement>(null);
+  const onCancelRef = React.useRef(onCancel);
+  const busyRef = React.useRef(busy);
   const titleId = React.useId();
   const descriptionId = React.useId();
+
+  React.useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
+
+  React.useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -56,7 +66,7 @@ export function ConfirmDialog({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        if (!busy) onCancel();
+        if (!busyRef.current) onCancelRef.current();
         return;
       }
       handleFocusTrapKeyDown(event, dialogRef.current);
@@ -68,7 +78,7 @@ export function ConfirmDialog({
       document.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open, busy, onCancel]);
+  }, [open]);
 
   if (!mounted) return null;
 

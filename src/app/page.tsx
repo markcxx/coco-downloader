@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { DownloadDrawer } from "@/components/DownloadDrawer";
 import { FullscreenPlayerDrawer } from "@/components/FullscreenPlayerDrawer";
 import { HomeSearchSection } from "@/components/HomeSearchSection";
@@ -61,14 +61,36 @@ export default function Home() {
   const handleBatchDownload = () =>
     requestBatch(results.filter((item) => selectedIds.has(item.id)));
 
-  const toggleSelection = (id: string) => {
+  const handleOpenDownloadDrawer = useCallback(
+    () => setIsDrawerOpen(true),
+    [setIsDrawerOpen]
+  );
+  const handleCloseDownloadDrawer = useCallback(
+    () => setIsDrawerOpen(false),
+    [setIsDrawerOpen]
+  );
+  const handleClosePlaylist = useCallback(
+    () => setIsPlaylistOpen(false),
+    [setIsPlaylistOpen]
+  );
+  const handleOpenPlayerDrawer = useCallback(
+    () => setPlayerDrawerOpen(true),
+    [setPlayerDrawerOpen]
+  );
+  const handleClosePlayerDrawer = useCallback(
+    () => setPlayerDrawerOpen(false),
+    [setPlayerDrawerOpen]
+  );
+  const handleClearSelection = useCallback(() => setSelectedIds(new Set()), []);
+
+  const toggleSelection = useCallback((id: string) => {
     setSelectedIds((previous) => {
       const next = new Set(previous);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }, []);
 
   const toggleAll = () => {
     setSelectedIds((previous) => {
@@ -138,8 +160,8 @@ export default function Home() {
 
       <DownloadDrawer
         isOpen={isDrawerOpen}
-        onOpen={() => setIsDrawerOpen(true)}
-        onClose={() => setIsDrawerOpen(false)}
+        onOpen={handleOpenDownloadDrawer}
+        onClose={handleCloseDownloadDrawer}
         tasks={downloadTasks}
         onBrowserHandoff={markHandedOff}
         onRemoveTask={removeTask}
@@ -150,7 +172,7 @@ export default function Home() {
       />
       <PlaylistDrawer
         isOpen={isPlaylistOpen}
-        onClose={() => setIsPlaylistOpen(false)}
+        onClose={handleClosePlaylist}
         items={playlist}
         onPlay={(item) => void handlePlay(item, playlist)}
         onRemove={removeFromPlaylist}
@@ -181,7 +203,7 @@ export default function Home() {
         busy={batchBusy}
         supported={batchSupported}
         onDownload={() => void handleBatchDownload()}
-        onClear={() => setSelectedIds(new Set())}
+        onClear={handleClearSelection}
       />
       {activeMusic ? (
         <PlayerBar
@@ -200,7 +222,7 @@ export default function Home() {
           onSeek={handleSeek}
           volume={volume}
           onVolumeChange={setVolume}
-          onOpenPlayer={() => setPlayerDrawerOpen(true)}
+          onOpenPlayer={handleOpenPlayerDrawer}
         />
       ) : null}
       <FullscreenPlayerDrawer
@@ -212,7 +234,7 @@ export default function Home() {
         lyricLoading={lyricLoading}
         currentTime={currentTime}
         duration={duration}
-        onClose={() => setPlayerDrawerOpen(false)}
+        onClose={handleClosePlayerDrawer}
         onPlayPause={() => {
           if (activeMusic) void handlePlay(activeMusic);
         }}
