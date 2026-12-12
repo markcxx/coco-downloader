@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { LyricData } from '@/types/music';
 const REQUEST_TIMEOUT=15000;
-function parseLyricLines(lyric: string) {
+export function parseLyricLines(lyric: string) {
   const lines: Array<{ time: number; text: string }> = [];
   const timePattern = /\[(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\]/g;
 

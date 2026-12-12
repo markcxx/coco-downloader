@@ -85,6 +85,8 @@ class LivepooProvider(MusicProvider):
 
     def _parse_search_html(self, html: str) -> list[MusicItem]:
         soup = BeautifulSoup(html, "html.parser")
+        if soup.select_one("ul.tuij_song") is None:
+            raise ValueError("力音搜索页面结构已变更，暂时无法获取歌曲")
         items: list[MusicItem] = []
         for anchor in soup.select("ul.tuij_song li.song_item2 a[href]"):
             item = self._parse_anchor(anchor)

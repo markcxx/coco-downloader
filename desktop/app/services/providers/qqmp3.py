@@ -4,7 +4,8 @@ from typing import Any
 
 from requests import RequestException
 
-from app.models.music import MusicItem, PlayInfo
+from app.models.music import LyricData, MusicItem, PlayInfo
+from app.services.lyric_utils import parse_lrc_lines
 from app.services.errors import ProviderNetworkError
 
 from .base import MusicProvider
@@ -68,14 +69,7 @@ class QQMp3Provider(MusicProvider):
         last_error: Exception | None = None
         for base_url in API_BASE_URLS:
             try:
-                data = self._http.get_json(
-                    f"{base_url}/api/kw.php",
-                    headers=HEADERS,
-                    params={"rid": song_id, "type": "json", "level": "exhigh", "lrc": "true"},
-                    timeout=15,
-                )
-                if not isinstance(data, dict):
-                    raise ValueError("Invalid play response")
+                data = self._get_detail(base_url, song_id)
                 payload = data.get("data", {})
                 url = payload.get("url") if isinstance(payload, dict) else None
                 if data.get("code") != 200 or not isinstance(url, str) or not url:
@@ -86,6 +80,29 @@ class QQMp3Provider(MusicProvider):
             except (ProviderNetworkError, RequestException, ValueError) as error:
                 last_error = error
         raise last_error or ValueError("Failed to get play info")
+
+    def _get_detail(self, base_url: str, song_id: str) -> dict:
+        data = self._http.get_json(
+            f"{base_url}/api/kw.php", headers=HEADERS,
+            params={"rid": song_id, "type": "json", "level": "exhigh", "lrc": "true"}, timeout=15,
+        )
+        if not isinstance(data, dict):
+            raise ValueError("Invalid play response")
+        return data
+
+    def get_lyric(self, song_id: str, extra: dict[str, Any] | None = None) -> LyricData:
+        last_error = None
+        for base_url in API_BASE_URLS:
+            try:
+                data = self._get_detail(base_url, song_id)
+                if data.get("code") != 200 or not isinstance(data.get("data"), dict):
+                    raise ValueError("歌词请求失败")
+                raw = data["data"].get("lrc")
+                lrc = raw.strip() if isinstance(raw, str) and raw.strip() != "歌词获取失败" else ""
+                return LyricData(song_id, self.name, parse_lrc_lines(lrc), lrc)
+            except (ProviderNetworkError, RequestException, ValueError) as error:
+                last_error = error
+        raise last_error or ValueError("歌词请求失败")
 
     def _map_item(self, item: Any) -> MusicItem | None:
         if not isinstance(item, dict) or not item.get("rid"):
