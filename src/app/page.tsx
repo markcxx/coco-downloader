@@ -147,12 +147,12 @@ export default function Home() {
       className={cn(
         "min-h-[calc(100vh-72px)] bg-background px-4 text-foreground",
         activeMusic && selectedIds.size > 0
-          ? "pb-52"
+          ? "pb-44"
           : activeMusic
-            ? "pb-36"
+            ? "pb-28"
             : selectedIds.size > 0
-              ? "pb-32"
-              : "pb-20"
+              ? "pb-28"
+              : "pb-16"
       )}
     >
       <Suspense fallback={null}>
@@ -278,22 +278,6 @@ export default function Home() {
         volume={volume}
         onVolumeChange={setVolume}
         onOpenPlayer={handleOpenPlayerDrawer}
-        inPlaylist={activeMusic ? inPlaylist(activeMusic) : false}
-        onTogglePlaylist={
-          activeMusic
-            ? () => {
-                if (inPlaylist(activeMusic)) removeFromPlaylist(activeMusic);
-                else addToPlaylist(activeMusic);
-              }
-            : undefined
-        }
-        onDownload={
-          activeMusic
-            ? () => {
-                void requestDownload(activeMusic);
-              }
-            : undefined
-        }
         activeDownloadCount={activeDownloadCount}
       />
       <FullscreenPlayerDrawer
@@ -317,22 +301,6 @@ export default function Home() {
         playMode={playMode}
         onTogglePlayMode={togglePlayMode}
         onSeek={handleSeek}
-        inPlaylist={activeMusic ? inPlaylist(activeMusic) : false}
-        onTogglePlaylist={
-          activeMusic
-            ? () => {
-                if (inPlaylist(activeMusic)) removeFromPlaylist(activeMusic);
-                else addToPlaylist(activeMusic);
-              }
-            : undefined
-        }
-        onDownload={
-          activeMusic
-            ? () => {
-                void requestDownload(activeMusic);
-              }
-            : undefined
-        }
       />
     </main>
   );
