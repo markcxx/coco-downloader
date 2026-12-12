@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildQualityValue, buildDownloadFilename, collectQualityOptions, applyQualityChoice, getQualityItems } from '../src/lib/quality.ts';
+import { buildQualityValue, buildDownloadFilename, collectQualityOptions, applyQualityChoice, getQualityItems, shouldPromptQuality } from '../src/lib/quality.ts';
 import { createDownloadQueue, needsBatchConfirmation, prepareRetry } from '../src/hooks/download-queue.ts';
 import { mergePage } from '../src/hooks/channel-search.ts';
 
@@ -31,6 +31,13 @@ test('quality choices deduplicate values, preserve metadata and resolve filename
     assert.equal(buildQualityValue(selected.extra), lossless.value);
     assert.equal(buildDownloadFilename(selected), 'One Song.flac');
   }
+});
+
+test('single downloads prompt for quality only when the channel can use the options before download', () => {
+  assert.equal(shouldPromptQuality(song, 'direct'), true);
+  assert.equal(shouldPromptQuality(song, 'browser'), false);
+  assert.equal(shouldPromptQuality(song, 'source-page'), false);
+  assert.equal(shouldPromptQuality({ ...song, extra: undefined }, 'direct'), false);
 });
 
 test('the shared download queue caps overlapping requests at three and releases failed slots', async () => {

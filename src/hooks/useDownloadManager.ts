@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { getMusicChannel, supportsBatchDownload } from "@/lib/music-channels";
-import { buildDownloadFilename, buildQualityValue, collectQualityOptions, applyQualityChoice, getQualityItems, getProviderExtra } from "@/lib/quality";
+import { buildDownloadFilename, buildQualityValue, collectQualityOptions, applyQualityChoice, getQualityItems, getProviderExtra, shouldPromptQuality } from "@/lib/quality";
 import { message } from "antd";
 import { BrowserDirectDownloadError, fetchAudioBlob } from "@/lib/browser-download";
 import type { MusicItem } from "@/types/music";
@@ -151,7 +151,7 @@ export function useDownloadManager() {
     })));
   };
   const requestDownloadOne = async (item: MusicItem) => {
-    if (openQualityModal([item], "single")) return;
+    if (shouldPromptQuality(item, getMusicChannel(item.provider)?.download) && openQualityModal([item], "single")) return;
     await startSingleDownload(item);
   };
 

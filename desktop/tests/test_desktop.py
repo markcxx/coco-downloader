@@ -15,7 +15,7 @@ TEST_DIR = tempfile.TemporaryDirectory()
 with patch("PyQt5.QtCore.QStandardPaths.writableLocation", return_value=TEST_DIR.name):
     from app.services.download_service import DownloadService, DownloadThread, DownloadTaskStatus
     from app.common.config import cfg
-from app.services.channels import DEFAULT_CHANNEL_ID, get_channel
+from app.services.channels import DEFAULT_CHANNEL_ID, MUSIC_PLATFORMS, get_channel
 from app.components.download_task_card import DownloadTaskCard
 from app.components.search_card import SearchCard
 from app.models.music import MusicItem, PlayInfo
@@ -60,6 +60,32 @@ class DesktopTests(unittest.TestCase):
             get_provider("音源2")
         card.deleteLater()
 
+
+    def test_channel_availability_and_menu_notes_match_web(self):
+        web = (Path(__file__).resolve().parents[2] / "src/lib/music-channels.ts").read_text(encoding="utf-8")
+        expected = {}
+        for entry in re.findall(r"\{([^{}]+)\}", web):
+            status = re.search(r"\bavailability:\s*'([^']+)'", entry)
+            if status:
+                channel_id = re.search(r"\bid:\s*'([^']+)'", entry).group(1)
+                note = re.search(r"\bavailabilityNote:\s*'([^']+)'", entry)
+                expected[channel_id] = (status.group(1), note.group(1) if note else "")
+        actual = {c.id: (c.availability, c.availability_note) for p in MUSIC_PLATFORMS for c in p.channels}
+        self.assertEqual(actual, expected)
+
+        card = SearchCard()
+        self.addCleanup(card.deleteLater)
+        combo = card.platformComboBox
+        for key, (status, note) in expected.items():
+            with self.subTest(channel=key):
+                action = combo._actions[key]
+                self.assertEqual(action.isEnabled(), status != "offline")
+                if status == "unstable":
+                    self.assertEqual(action.toolTip(), f"不稳定：{note}")
+                    combo.setCurrentData(key)
+                    self.assertEqual(combo.toolTip(), action.toolTip())
+                elif status == "offline":
+                    self.assertEqual(action.toolTip(), note)
 
     def test_card_deleted_while_cover_is_loading(self):
         service = DownloadService()

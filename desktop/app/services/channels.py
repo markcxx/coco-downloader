@@ -5,6 +5,7 @@ limitations do not apply to native downloads; source-page delivery still does.
 """
 
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -13,7 +14,12 @@ class Channel:
     name: str
     delivery: str = "audio"
     paged: bool = False
-    offline_reason: str = ""
+    availability: Literal["available", "unstable", "offline"] = "available"
+    availability_note: str = ""
+
+    @property
+    def offline_reason(self) -> str:
+        return self.availability_note if self.availability == "offline" else ""
 
     @property
     def batch_download(self) -> bool:
@@ -33,26 +39,44 @@ MUSIC_PLATFORMS = (
         "网易云音乐",
         (
             Channel("netease", "Meting", paged=True),
-            Channel("gdstudio-netease", "GD音乐台", paged=True, offline_reason="搜索服务返回 401"),
+            Channel(
+                "gdstudio-netease", "GD音乐台", paged=True, availability="offline",
+                availability_note="搜索接口返回 401，暂时无法访问。",
+            ),
             Channel("at38-netease", "51ape", paged=True),
-            Channel("jianbin-netease", "煎饼"),
+            Channel(
+                "jianbin-netease", "煎饼", availability="unstable",
+                availability_note="源站偶尔限制解析请求（429），请稍后重试。",
+            ),
         ),
     ),
     Platform(
         "qq",
         "QQ音乐",
         (
-            Channel("qq", "VKeys", paged=True),
+            Channel(
+                "qq", "VKeys", paged=True, availability="unstable",
+                availability_note="部分歌曲未返回可用音频地址，搜索偶尔要求登录。",
+            ),
             Channel("at38-qq", "51ape", paged=True),
-            Channel("jianbin-qq", "煎饼"),
+            Channel(
+                "jianbin-qq", "煎饼", availability="unstable",
+                availability_note="源站偶尔限制解析请求（429），请稍后重试。",
+            ),
         ),
     ),
     Platform(
         "kugou",
         "酷狗音乐",
         (
-            Channel("jianbin-kugou", "煎饼"),
-            Channel("kugou", "90svip", paged=True, offline_reason="音频解析服务连接失败"),
+            Channel(
+                "jianbin-kugou", "煎饼", availability="unstable",
+                availability_note="部分歌曲解析超时或被限流，请稍后重试。",
+            ),
+            Channel(
+                "kugou", "90svip", paged=True, availability="offline",
+                availability_note="可以搜索，但解析服务未能返回可下载的音频。",
+            ),
         ),
     ),
     Platform(
@@ -60,18 +84,33 @@ MUSIC_PLATFORMS = (
         "酷我音乐",
         (
             Channel("bodian", "波点 · 天宝", paged=True),
-            Channel("qqmp3", "米兔（QQMP3）"),
-            Channel("jianbin-kuwo", "煎饼"),
-            Channel("gequhai", "歌曲海", offline_reason="音频解析请求被拒绝"),
-            Channel("gequke", "歌曲客", paged=True, offline_reason="搜索服务暂时无法访问"),
-            Channel("livepoo", "力音 · 网盘下载", delivery="source-page", paged=True, offline_reason="原站已改为软件目录"),
+            Channel(
+                "qqmp3", "米兔（QQMP3）", availability="unstable",
+                availability_note="可以播放和下载，但部分歌曲缺少歌词。",
+            ),
+            Channel(
+                "jianbin-kuwo", "煎饼", availability="unstable",
+                availability_note="部分请求被限流或返回无效音频，请稍后重试。",
+            ),
+            Channel(
+                "gequhai", "歌曲海", availability="offline",
+                availability_note="可以搜索，但音频解析请求被源站拒绝（403）。",
+            ),
+            Channel(
+                "gequke", "歌曲客", paged=True, availability="offline",
+                availability_note="搜索服务返回 502，暂时无法获取歌曲。",
+            ),
+            Channel(
+                "livepoo", "力音 · 网盘下载", delivery="source-page", paged=True, availability="offline",
+                availability_note="原站已改为软件目录，未找到音乐搜索或网盘入口。",
+            ),
         ),
     ),
     Platform("migu", "咪咕音乐", ()),
 )
 
 
-SELECTABLE_CHANNEL_IDS = [c.id for p in MUSIC_PLATFORMS for c in p.channels if not c.offline_reason]
+SELECTABLE_CHANNEL_IDS = [c.id for p in MUSIC_PLATFORMS for c in p.channels if c.availability != "offline"]
 DEFAULT_CHANNEL_ID = "gdstudio-netease" if "gdstudio-netease" in SELECTABLE_CHANNEL_IDS else SELECTABLE_CHANNEL_IDS[0]
 
 

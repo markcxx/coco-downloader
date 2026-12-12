@@ -34,10 +34,12 @@ class ChannelMenuButton(DropDownPushButton):
                 action.setCheckable(True)
                 action.setChecked(provider_id == self._provider_id)
                 self._action_group.addAction(action)
-                if channel.offline_reason:
+                if channel.availability == "offline":
                     action.setText(f"{channel.name}（离线）")
                     action.setEnabled(False)
                     action.setToolTip(channel.offline_reason)
+                elif channel.availability == "unstable":
+                    action.setToolTip(f"不稳定：{channel.availability_note}")
                 elif channel.delivery == "source-page":
                     action.setToolTip("前往源站使用网盘保存，不支持自动批量下载")
                 else:
@@ -53,13 +55,13 @@ class ChannelMenuButton(DropDownPushButton):
         return self._provider_id
 
     def setCurrentData(self, provider_id):
-        if get_channel(provider_id).offline_reason:
+        if get_channel(provider_id).availability == "offline":
             provider_id = DEFAULT_CHANNEL_ID
         self._provider_id = provider_id
         self._actions[provider_id].setChecked(True)
         channel, platform = get_channel(provider_id), get_platform(provider_id)
         self.setText(f"{platform.name} / {channel.name}")
-        self.setToolTip(self.text())
+        self.setToolTip(self._actions[provider_id].toolTip() if channel.availability == "unstable" else self.text())
 
     def _select_channel(self, provider_id):
         if provider_id == self._provider_id:

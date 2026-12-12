@@ -1,4 +1,5 @@
 import type { MusicItem } from "@/types/music";
+import type { MusicChannel } from "./music-channels";
 
 export type QualityOption = {
   value: string;
@@ -67,6 +68,10 @@ export function applyQualityChoice(item: MusicItem, value: string) {
 
 export function getQualityItems(items: MusicItem[]) {
   return items.filter((item) => (getProviderExtra(item)?.qualityOptions || []).length > 0);
+}
+
+export function shouldPromptQuality(item: MusicItem, downloadMode: MusicChannel["download"] | undefined) {
+  return downloadMode !== "browser" && downloadMode !== "source-page" && Boolean(getProviderExtra(item)?.qualityOptions?.length);
 }
 
 export function getProviderExtra(item: MusicItem): ProviderExtra | undefined {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { DEFAULT_CHANNEL_ID, getChannelAvailability } from '@/lib/music-channels';
+import { DEFAULT_CHANNEL_ID, getChannelAvailability, getMusicChannel } from '@/lib/music-channels';
 import { getProvider } from '@/lib/providers';
 import { providerErrorMessage } from '@/lib/api-error';
 
@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
   }
   const resolvedProviderName = providerName && providerName !== 'all' ? providerName : DEFAULT_CHANNEL_ID;
   const { status, note } = getChannelAvailability(resolvedProviderName);
-  if (status === 'offline') {
+  const allowOfflineProbe = process.env.COCO_PROBE_ALLOW_OFFLINE === '1' && getMusicChannel(resolvedProviderName) !== undefined;
+  if (status === 'offline' && !allowOfflineProbe) {
     return NextResponse.json({ error: `该渠道暂不可用。${note || '请选择其他渠道。'}` }, { status: 422 });
   }
 
