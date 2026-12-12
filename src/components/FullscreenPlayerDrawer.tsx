@@ -121,7 +121,7 @@ export function FullscreenPlayerDrawer({
     touchStartRef.current = null;
     const scroller = lyricScrollRef.current;
     if (scroller) {
-      scroller.scrollTo({ top: 0, behavior: "auto" });
+      scroller.scrollTop = 0;
     }
   }, [trackKey]);
 
@@ -134,21 +134,33 @@ export function FullscreenPlayerDrawer({
     prevTrackKeyRef.current = trackKey;
 
     if (activeIndex < 0 || lyrics.length === 0) {
-      scroller.scrollTo({ top: 0, behavior: "auto" });
+      scroller.scrollTop = 0;
       return;
     }
 
     const activeLine = activeLineRef.current;
     if (!activeLine) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const targetTop = activeLine.offsetTop - scroller.clientHeight / 3;
-    scroller.scrollTo({
-      top: Math.max(0, targetTop),
-      behavior: trackChanged || reducedMotion ? "auto" : "smooth",
-    });
+    const reducedMotion =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : false;
+    const targetTop = Math.max(
+      0,
+      activeLine.offsetTop +
+        activeLine.offsetHeight / 2 -
+        scroller.clientHeight / 2
+    );
+    const shouldAnimate = !trackChanged && !reducedMotion;
+
+    if (shouldAnimate && typeof scroller.scrollTo === "function") {
+      scroller.scrollTo({
+        top: targetTop,
+        behavior: "smooth",
+      });
+    } else {
+      scroller.scrollTop = targetTop;
+    }
   }, [activeIndex, isOpen, lyrics.length, mobilePanel, trackKey]);
 
   // Keep focus lifecycle strictly keyed on `isOpen` so playback ticks never steal focus.
@@ -468,7 +480,7 @@ export function FullscreenPlayerDrawer({
               </div>
             </section>
 
-            {/* Right column: Left-aligned plain-text lyrics */}
+            {/* Right column: Centered plain-text lyrics */}
             <section
               className={cn(
                 "min-h-0 flex-1 flex-col md:flex md:h-[min(76vh,680px)]",
@@ -480,13 +492,13 @@ export function FullscreenPlayerDrawer({
                 className="provider-menu-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
               >
                 {lyricLoading ? (
-                  <div className="flex h-full items-center">
+                  <div className="flex h-full items-center justify-center text-center">
                     <p className="text-[14px] text-text-muted">正在加载歌词…</p>
                   </div>
                 ) : lyrics.length > 0 ? (
                   <div
                     key={trackKey ?? "empty"}
-                    className="flex flex-col items-start gap-5 py-[24vh]"
+                    className="flex flex-col items-center gap-5 py-[24vh]"
                   >
                     {lyrics.map((line, index) => {
                       const active = index === activeIndex;
@@ -499,7 +511,7 @@ export function FullscreenPlayerDrawer({
                           aria-label={`跳转到 ${formatTime(line.time)}：${line.text}`}
                           aria-current={active ? "true" : undefined}
                           className={cn(
-                            "block max-w-full cursor-pointer rounded-md text-left text-[22px] font-medium leading-[1.5] transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:text-[25px]",
+                            "block max-w-full cursor-pointer rounded-md text-center text-[22px] font-medium leading-[1.5] transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:text-[25px]",
                             active
                               ? "text-text-primary opacity-100"
                               : "text-text-primary/35 hover:text-text-primary/65"
@@ -511,7 +523,7 @@ export function FullscreenPlayerDrawer({
                     })}
                   </div>
                 ) : (
-                  <div className="flex h-full items-center">
+                  <div className="flex h-full items-center justify-center text-center">
                     <p className="text-[14px] text-text-muted">暂无歌词</p>
                   </div>
                 )}
