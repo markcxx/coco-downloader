@@ -118,22 +118,21 @@ test('clearing completed downloads keeps the failed row and its retry action', (
   const history = loadHistory(storage());
   const Drawer = loadDrawer(history);
   let tasks = ['pending', 'downloading', 'browser-ready', 'completed', 'handed-off', 'error'].map(status => task(status));
-  const { useDownloadManager } = loadSource('src/hooks/useDownloadManager.ts', {
+  const { useDownloadManager: renderManager } = loadSource('src/hooks/useDownloadManager.ts', {
+    react: { useEffect() {}, useRef: current => ({ current }), useState: value => [value, () => {}] },
     '@/lib/music-channels': {}, '@/lib/quality': { collectQualityOptions: () => [] },
     '@/lib/browser-download': {}, '@/lib/download-history': history,
     './download-queue': loadSource('src/hooks/download-queue.ts'),
     '@/hooks/useDownloadTasks': { useDownloadTasks: () => [tasks, update => { tasks = update(tasks); }] },
   });
-  let manager;
-  function ManagedDrawer() {
-    manager = useDownloadManager();
-    return React.createElement(Drawer, { isOpen: true, tasks: manager.tasks,
-      onClearCompleted: manager.clearHistory, onRetryTask: manager.retryTask });
+  function render(manager) {
+    return renderToStaticMarkup(React.createElement(Drawer, { isOpen: true, tasks: manager.tasks,
+      onClearCompleted: manager.clearHistory, onRetryTask: manager.retryTask }));
   }
-  const render = () => renderToStaticMarkup(React.createElement(ManagedDrawer));
-  assert.match(render(), /清除已完成/);
+  const manager = renderManager();
+  assert.match(render(manager), /清除已完成/);
   manager.clearHistory();
-  const html = render();
+  const html = render(renderManager());
   assert.deepEqual(tasks.map(t => t.status), ['pending', 'downloading', 'browser-ready', 'error']);
   assert.match(html, /aria-label="重试下载 Song error"/);
   assert.doesNotMatch(html, /清除已完成/);
