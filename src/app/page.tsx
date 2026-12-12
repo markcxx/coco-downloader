@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DownloadDrawer } from "@/components/DownloadDrawer";
 import { FullscreenPlayerDrawer } from "@/components/FullscreenPlayerDrawer";
 import { HomeSearchSection } from "@/components/HomeSearchSection";
@@ -16,6 +17,38 @@ import { usePlaylist } from "@/hooks/usePlaylist";
 import { useWebPlayer } from "@/hooks/useWebPlayer";
 import { isChannelSelectable, supportsBatchDownload } from "@/lib/music-channels";
 import { cn } from "@/lib/utils";
+
+function PanelQuerySync({
+  onOpenDownloads,
+  onOpenPlaylist,
+}: {
+  onOpenDownloads: () => void;
+  onOpenPlaylist: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const panel = searchParams.get("panel");
+  const handledRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!panel) {
+      handledRef.current = null;
+      return;
+    }
+    if (handledRef.current === panel) return;
+    if (panel === "downloads") {
+      handledRef.current = panel;
+      onOpenDownloads();
+      router.replace("/", { scroll: false });
+    } else if (panel === "playlist") {
+      handledRef.current = panel;
+      onOpenPlaylist();
+      router.replace("/", { scroll: false });
+    }
+  }, [panel, onOpenDownloads, onOpenPlaylist, router]);
+
+  return null;
+}
 
 export default function Home() {
   const {
@@ -69,6 +102,10 @@ export default function Home() {
     () => setIsDrawerOpen(false),
     [setIsDrawerOpen]
   );
+  const handleOpenPlaylist = useCallback(
+    () => setIsPlaylistOpen(true),
+    [setIsPlaylistOpen]
+  );
   const handleClosePlaylist = useCallback(
     () => setIsPlaylistOpen(false),
     [setIsPlaylistOpen]
@@ -111,6 +148,12 @@ export default function Home() {
         activeMusic && selectedIds.size > 0 ? "pb-44" : "pb-32"
       )}
     >
+      <Suspense fallback={null}>
+        <PanelQuerySync
+          onOpenDownloads={handleOpenDownloadDrawer}
+          onOpenPlaylist={handleOpenPlaylist}
+        />
+      </Suspense>
       {!searched ? (
         <div className="mx-auto max-w-[1160px] pt-4 sm:pt-8">
           <HomeSearchSection
