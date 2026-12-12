@@ -2,7 +2,7 @@ import re
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
-from app.models.music import MusicItem, PlayInfo
+from app.models.music import MusicItem, PlayInfo, SearchPage
 from .base import MusicProvider
 from .catalog_audio import format_seconds, original_format
 from .http_client import ProviderHttpClient
@@ -42,7 +42,7 @@ class CommonsProvider(MusicProvider):
     def __init__(self):
         self._http = ProviderHttpClient()
 
-    def _pages(self, **params):
+    def _search_files(self, **params):
         response = self._http.get_json("https://commons.wikimedia.org/w/api.php", params={
             "action": "query", "format": "json", "formatversion": 2, "prop": "videoinfo",
             "viprop": "url|size|mime|extmetadata",
@@ -50,11 +50,17 @@ class CommonsProvider(MusicProvider):
         }, headers=HEADERS)
         if response.get("error"):
             raise ValueError(response["error"]["info"])
-        return response.get("query", {}).get("pages", [])
+        return response
 
     def search(self, query, limit=20, offset=0):
-        pages = self._pages(generator="search", gsrsearch=query + " filetype:audio", gsrnamespace=6,
-                            gsrlimit=limit, gsroffset=offset)
+        return self.search_page(query, limit, offset).items
+
+    def search_page(self, query, limit=20, offset=0, continuation=None):
+        data = self._search_files(
+            generator="search", gsrsearch=query + " filetype:audio", gsrnamespace=6,
+            gsrlimit=limit, gsroffset=offset, **({"continue": continuation} if continuation else {}),
+        )
+        pages = data.get("query", {}).get("pages", [])
         items = []
         for page in sorted(pages, key=lambda row: row.get("index", 0)):
             file = audio(page)
@@ -67,7 +73,11 @@ class CommonsProvider(MusicProvider):
                                    duration=format_seconds(info.get("duration")), extra={"selectedFormat": original.type,
                                    "sourcePage": info.get("descriptionurl"), "license": plain(meta, "LicenseShortName"),
                                    "licenseUrl": (meta.get("LicenseUrl") or {}).get("value")}))
-        return items
+        cursor = data.get("continue", {})
+        next_offset = cursor.get("gsroffset", cursor.get("sroffset"))
+        if not isinstance(next_offset, int) or next_offset <= offset:
+            return SearchPage(items)
+        return SearchPage(items, next_offset, cursor.get("continue"))
 
     def get_play_info(self, song_id, extra=None):
         file = original_file(song_id)
