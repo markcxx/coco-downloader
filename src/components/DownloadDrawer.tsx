@@ -18,7 +18,6 @@ import type { DownloadTask } from "@/types/download";
 
 interface DownloadDrawerProps {
   isOpen: boolean;
-  onOpen?: () => void;
   onClose: () => void;
   tasks: DownloadTask[];
   onBrowserHandoff: (taskId: string) => void;

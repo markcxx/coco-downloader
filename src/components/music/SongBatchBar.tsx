@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SelectMenu } from "../SelectMenu";
 
 const subscribe = () => () => {};
 const clientSnapshot = () => true;
@@ -18,9 +17,6 @@ export function SongBatchBar({
   hasPlayerDock = true,
   onDownload,
   onClear,
-  quality,
-  qualityOptions,
-  onQualityChange,
 }: {
   count: number;
   busy?: number;
@@ -28,9 +24,6 @@ export function SongBatchBar({
   hasPlayerDock?: boolean;
   onDownload: () => void;
   onClear: () => void;
-  quality?: string;
-  qualityOptions?: Array<{ value: string; label: string }>;
-  onQualityChange?: (value: string) => void;
 }) {
   const mounted = useSyncExternalStore(
     subscribe,
@@ -91,16 +84,6 @@ export function SongBatchBar({
               </span>
               <span>首</span>
             </span>
-
-            {qualityOptions && onQualityChange ? (
-              <SelectMenu
-                label="批量下载默认音质"
-                value={quality ?? "default"}
-                options={qualityOptions}
-                onChange={onQualityChange}
-                disabled={busy > 0}
-              />
-            ) : null}
 
             <button
               type="button"

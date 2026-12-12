@@ -213,7 +213,6 @@ export default function Home() {
 
       <DownloadDrawer
         isOpen={isDrawerOpen}
-        onOpen={handleOpenDownloadDrawer}
         onClose={handleCloseDownloadDrawer}
         tasks={downloadTasks}
         onBrowserHandoff={markHandedOff}

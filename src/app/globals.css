@@ -61,7 +61,6 @@
   /* Motion durations */
   --duration-fast: 120ms;
   --duration-normal: 200ms;
-  --duration-slow: 320ms;
 
   /* Scrollbar */
   --scrollbar-thumb: rgba(113, 120, 134, 0.35);
@@ -455,7 +454,6 @@ body {
   :root {
     --duration-fast: 0.01ms;
     --duration-normal: 0.01ms;
-    --duration-slow: 0.01ms;
   }
 
   *,
