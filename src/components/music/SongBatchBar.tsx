@@ -79,7 +79,7 @@ export function SongBatchBar({
           className={cn(
             "pointer-events-none fixed inset-x-3 z-40 flex justify-center",
             hasPlayerDock
-              ? "bottom-[calc(env(safe-area-inset-bottom)+76px)] sm:bottom-[88px]"
+              ? "bottom-[calc(env(safe-area-inset-bottom)+76px)] sm:bottom-[calc(env(safe-area-inset-bottom)+88px)]"
               : "bottom-[max(16px,env(safe-area-inset-bottom))]"
           )}
         >
