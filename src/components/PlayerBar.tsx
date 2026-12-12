@@ -148,7 +148,28 @@ export function PlayerBar({
         </div>
 
         {/* Compact mobile controls (<= md) */}
-        <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+        <div className="flex shrink-0 items-center gap-1 md:hidden">
+          <button
+            type="button"
+            onClick={onTogglePlayMode}
+            aria-label={`播放模式：${modeLabel}`}
+            title={modeLabel}
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <ModeIcon className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onPrev}
+            disabled={!onPrev}
+            aria-label="上一首"
+            title="上一首"
+            className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-35 min-[420px]:inline-flex"
+          >
+            <SkipBack className="h-5 w-5" aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             onClick={onPlayPause}

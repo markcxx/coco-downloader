@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DownloadDrawer } from "@/components/DownloadDrawer";
 import { FullscreenPlayerDrawer } from "@/components/FullscreenPlayerDrawer";
 import { HomeSearchSection } from "@/components/HomeSearchSection";
@@ -16,6 +17,38 @@ import { usePlaylist } from "@/hooks/usePlaylist";
 import { useWebPlayer } from "@/hooks/useWebPlayer";
 import { isChannelSelectable, supportsBatchDownload } from "@/lib/music-channels";
 import { cn } from "@/lib/utils";
+
+function PanelQuerySync({
+  onOpenDownloads,
+  onOpenPlaylist,
+}: {
+  onOpenDownloads: () => void;
+  onOpenPlaylist: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const panel = searchParams.get("panel");
+  const handledRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!panel) {
+      handledRef.current = null;
+      return;
+    }
+    if (handledRef.current === panel) return;
+    if (panel === "downloads") {
+      handledRef.current = panel;
+      onOpenDownloads();
+      router.replace("/", { scroll: false });
+    } else if (panel === "playlist") {
+      handledRef.current = panel;
+      onOpenPlaylist();
+      router.replace("/", { scroll: false });
+    }
+  }, [panel, onOpenDownloads, onOpenPlaylist, router]);
+
+  return null;
+}
 
 export default function Home() {
   const {
@@ -61,14 +94,40 @@ export default function Home() {
   const handleBatchDownload = () =>
     requestBatch(results.filter((item) => selectedIds.has(item.id)));
 
-  const toggleSelection = (id: string) => {
+  const handleOpenDownloadDrawer = useCallback(
+    () => setIsDrawerOpen(true),
+    [setIsDrawerOpen]
+  );
+  const handleCloseDownloadDrawer = useCallback(
+    () => setIsDrawerOpen(false),
+    [setIsDrawerOpen]
+  );
+  const handleOpenPlaylist = useCallback(
+    () => setIsPlaylistOpen(true),
+    [setIsPlaylistOpen]
+  );
+  const handleClosePlaylist = useCallback(
+    () => setIsPlaylistOpen(false),
+    [setIsPlaylistOpen]
+  );
+  const handleOpenPlayerDrawer = useCallback(
+    () => setPlayerDrawerOpen(true),
+    [setPlayerDrawerOpen]
+  );
+  const handleClosePlayerDrawer = useCallback(
+    () => setPlayerDrawerOpen(false),
+    [setPlayerDrawerOpen]
+  );
+  const handleClearSelection = useCallback(() => setSelectedIds(new Set()), []);
+
+  const toggleSelection = useCallback((id: string) => {
     setSelectedIds((previous) => {
       const next = new Set(previous);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }, []);
 
   const toggleAll = () => {
     setSelectedIds((previous) => {
@@ -89,6 +148,12 @@ export default function Home() {
         activeMusic && selectedIds.size > 0 ? "pb-44" : "pb-32"
       )}
     >
+      <Suspense fallback={null}>
+        <PanelQuerySync
+          onOpenDownloads={handleOpenDownloadDrawer}
+          onOpenPlaylist={handleOpenPlaylist}
+        />
+      </Suspense>
       {!searched ? (
         <div className="mx-auto max-w-[1160px] pt-4 sm:pt-8">
           <HomeSearchSection
@@ -109,8 +174,11 @@ export default function Home() {
           query={query}
           onQueryChange={setQuery}
           onSubmit={handleSearch}
+          onSelectTerm={(term) => void performSearch(term)}
           provider={provider}
           onChangeChannel={changeChannel}
+          history={searchHistory}
+          onRemoveHistory={removeHistory}
           results={results}
           visibleResults={visibleResults}
           resultFilter={resultFilter}
@@ -138,8 +206,8 @@ export default function Home() {
 
       <DownloadDrawer
         isOpen={isDrawerOpen}
-        onOpen={() => setIsDrawerOpen(true)}
-        onClose={() => setIsDrawerOpen(false)}
+        onOpen={handleOpenDownloadDrawer}
+        onClose={handleCloseDownloadDrawer}
         tasks={downloadTasks}
         onBrowserHandoff={markHandedOff}
         onRemoveTask={removeTask}
@@ -150,7 +218,7 @@ export default function Home() {
       />
       <PlaylistDrawer
         isOpen={isPlaylistOpen}
-        onClose={() => setIsPlaylistOpen(false)}
+        onClose={handleClosePlaylist}
         items={playlist}
         onPlay={(item) => void handlePlay(item, playlist)}
         onRemove={removeFromPlaylist}
@@ -181,7 +249,7 @@ export default function Home() {
         busy={batchBusy}
         supported={batchSupported}
         onDownload={() => void handleBatchDownload()}
-        onClear={() => setSelectedIds(new Set())}
+        onClear={handleClearSelection}
       />
       {activeMusic ? (
         <PlayerBar
@@ -200,7 +268,7 @@ export default function Home() {
           onSeek={handleSeek}
           volume={volume}
           onVolumeChange={setVolume}
-          onOpenPlayer={() => setPlayerDrawerOpen(true)}
+          onOpenPlayer={handleOpenPlayerDrawer}
         />
       ) : null}
       <FullscreenPlayerDrawer
@@ -212,12 +280,14 @@ export default function Home() {
         lyricLoading={lyricLoading}
         currentTime={currentTime}
         duration={duration}
-        onClose={() => setPlayerDrawerOpen(false)}
+        onClose={handleClosePlayerDrawer}
         onPlayPause={() => {
           if (activeMusic) void handlePlay(activeMusic);
         }}
         onPrev={canPrev ? handlePrev : undefined}
         onNext={canNext ? handleNext : undefined}
+        playMode={playMode}
+        onTogglePlayMode={togglePlayMode}
         onSeek={handleSeek}
       />
     </main>

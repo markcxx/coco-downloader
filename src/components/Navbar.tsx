@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import localFont from "next/font/local";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { useTheme } from "next-themes";
 import {
@@ -28,6 +29,10 @@ const serverSnapshot = () => false;
 export function Navbar() {
   const [showDonation, setShowDonation] = useState(false);
   const [downloadCount, setDownloadCount] = useState(0);
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
+  const visibleDownloadCount = isHome ? downloadCount : 0;
   const { theme, setTheme, resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribe,
@@ -131,25 +136,39 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new Event("toggle-downloads"))}
+            onClick={() => {
+              if (isHome) {
+                window.dispatchEvent(new Event("toggle-downloads"));
+              } else {
+                router.push("/?panel=downloads");
+              }
+            }}
             aria-label={
-              downloadCount > 0 ? `下载中心（${downloadCount} 个进行中）` : "下载中心"
+              visibleDownloadCount > 0
+                ? `下载中心（${visibleDownloadCount} 个进行中）`
+                : "下载中心"
             }
             title="下载中心"
             className="relative inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border-subtle bg-surface-subtle px-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">下载</span>
-            {downloadCount > 0 ? (
+            {visibleDownloadCount > 0 ? (
               <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-on-primary tabular-nums">
-                {downloadCount > 99 ? "99+" : downloadCount}
+                {visibleDownloadCount > 99 ? "99+" : visibleDownloadCount}
               </span>
             ) : null}
           </button>
 
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new Event("toggle-playlist"))}
+            onClick={() => {
+              if (isHome) {
+                window.dispatchEvent(new Event("toggle-playlist"));
+              } else {
+                router.push("/?panel=playlist");
+              }
+            }}
             aria-label="我的歌单"
             title="我的歌单"
             className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border-subtle bg-surface-subtle px-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

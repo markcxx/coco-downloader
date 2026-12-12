@@ -3,9 +3,19 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import {
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MusicItem } from "@/types/music";
+import { handleFocusTrapKeyDown } from "./ui/focus-utils";
 
 type LyricLine = {
   time: number;
@@ -24,6 +34,8 @@ interface FullscreenPlayerDrawerProps {
   onPlayPause: () => void;
   onPrev?: () => void;
   onNext?: () => void;
+  playMode?: "order" | "shuffle" | "single";
+  onTogglePlayMode?: () => void;
   onSeek: (time: number) => void;
 }
 
@@ -46,10 +58,18 @@ export function FullscreenPlayerDrawer({
   onPlayPause,
   onPrev,
   onNext,
+  playMode = "order",
+  onTogglePlayMode,
   onSeek,
 }: FullscreenPlayerDrawerProps) {
   const [mobilePanel, setMobilePanel] = useState<"cover" | "lyrics">("cover");
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const activeIndex = useMemo(() => {
     if (lyrics.length === 0) return -1;
@@ -95,14 +115,17 @@ export function FullscreenPlayerDrawer({
     document.documentElement.style.overflow = "hidden";
 
     const frame = requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
+      (closeButtonRef.current ?? dialogRef.current)?.focus();
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
       }
+      handleFocusTrapKeyDown(event, dialogRef.current);
     };
     document.addEventListener("keydown", handleKeyDown);
 
@@ -113,7 +136,7 @@ export function FullscreenPlayerDrawer({
       document.documentElement.style.overflow = previousHtmlOverflow;
       previousFocus?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!music) return null;
 
@@ -121,19 +144,33 @@ export function FullscreenPlayerDrawer({
   const clampedTime = safeDuration > 0 ? Math.min(currentTime, safeDuration) : 0;
   const progressPercent =
     safeDuration > 0 ? Math.min(100, (clampedTime / safeDuration) * 100) : 0;
+  const modeLabel =
+    playMode === "shuffle"
+      ? "随机播放"
+      : playMode === "single"
+        ? "单曲循环"
+        : "顺序播放";
+  const ModeIcon =
+    playMode === "shuffle"
+      ? Shuffle
+      : playMode === "single"
+        ? Repeat1
+        : Repeat;
 
   return (
     <AnimatePresence>
       {isOpen ? (
         <motion.div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={`全屏播放器：${music.title}`}
+          tabIndex={-1}
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[120] overflow-hidden bg-player-backdrop text-player-on-backdrop"
+          className="fixed inset-0 z-[120] overflow-hidden bg-player-backdrop text-player-on-backdrop outline-none"
         >
           {music.cover ? (
             <Image
@@ -209,7 +246,18 @@ export function FullscreenPlayerDrawer({
                 className="mt-7 w-full max-w-[520px]"
                 onClick={(event) => event.stopPropagation()}
               >
-                <div className="flex items-center justify-center gap-5">
+                <div className="flex items-center justify-center gap-4 sm:gap-5">
+                  {onTogglePlayMode ? (
+                    <button
+                      type="button"
+                      onClick={onTogglePlayMode}
+                      aria-label={`播放模式：${modeLabel}`}
+                      title={modeLabel}
+                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-player-on-backdrop/12 text-player-on-backdrop/85 backdrop-blur-xl transition-colors hover:bg-player-on-backdrop/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    >
+                      <ModeIcon className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={onPrev}

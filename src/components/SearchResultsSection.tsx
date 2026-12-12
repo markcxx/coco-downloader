@@ -20,6 +20,7 @@ import { BrowserDownloadNotice } from "./BrowserDownloadNotice";
 import { ChannelSelect, type ChannelSelectHandle } from "./ChannelSelect";
 import { ResultsHeader } from "./ResultsHeader";
 import { SearchField } from "./SearchField";
+import { SearchHistoryChips, useSearchHistoryFocus } from "./SearchHistoryChips";
 import { SearchStatus } from "./SearchStatus";
 import {
   SongActionButton,
@@ -33,8 +34,11 @@ export interface SearchResultsSectionProps {
   query: string;
   onQueryChange: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSelectTerm: (term: string) => void;
   provider: string;
   onChangeChannel: (id: string) => void;
+  history: string[];
+  onRemoveHistory: (term: string) => void;
   results: MusicItem[];
   visibleResults: MusicItem[];
   resultFilter: string;
@@ -63,8 +67,11 @@ export function SearchResultsSection({
   query,
   onQueryChange,
   onSubmit,
+  onSelectTerm,
   provider,
   onChangeChannel,
+  history,
+  onRemoveHistory,
   results,
   visibleResults,
   resultFilter,
@@ -89,6 +96,19 @@ export function SearchResultsSection({
   onRemoveFromPlaylist,
 }: SearchResultsSectionProps) {
   const channelSelectRef = useRef<ChannelSelectHandle>(null);
+  const {
+    focused: searchFocused,
+    setFocused: setSearchFocused,
+    inputRef,
+    chipsRef,
+    handleBlur,
+    handleKeyDown: handleEscape,
+  } = useSearchHistoryFocus();
+
+  const selectTerm = (term: string) => {
+    setSearchFocused(false);
+    onSelectTerm(term);
+  };
 
   const activeChannel = getMusicChannel(provider);
   const activePlatform = getMusicPlatform(provider);
@@ -121,25 +141,46 @@ export function SearchResultsSection({
           </span>
         }
         search={
-          <SearchField
-            size="compact"
-            value={query}
-            onChange={onQueryChange}
-            onSubmit={onSubmit}
-            placeholder="输入歌曲名、歌手或专辑"
-            label="搜索歌曲"
-            busy={loading}
-            prefix={
-              <ChannelSelect
-                ref={channelSelectRef}
-                size="compact"
-                value={provider}
-                onChange={onChangeChannel}
-                disabled={loading || loadingMore}
-                getAvailability={getChannelAvailability}
+          <div className="relative">
+            <SearchField
+              size="compact"
+              inputRef={inputRef}
+              value={query}
+              onChange={onQueryChange}
+              onSubmit={(event) => {
+                setSearchFocused(false);
+                onSubmit(event);
+              }}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={handleBlur}
+              onKeyDown={handleEscape}
+              placeholder="输入歌曲名、歌手或专辑"
+              label="搜索歌曲"
+              busy={loading}
+              prefix={
+                <ChannelSelect
+                  ref={channelSelectRef}
+                  size="compact"
+                  value={provider}
+                  onChange={onChangeChannel}
+                  disabled={loading || loadingMore}
+                  getAvailability={getChannelAvailability}
+                />
+              }
+            />
+            {searchFocused && history.length > 0 ? (
+              <SearchHistoryChips
+                containerRef={chipsRef}
+                history={history}
+                busy={loading}
+                onSelect={selectTerm}
+                onRemove={onRemoveHistory}
+                onBlur={handleBlur}
+                onKeyDown={handleEscape}
+                className="absolute inset-x-0 top-[calc(100%+8px)] z-40 rounded-xl border border-border bg-surface-elevated p-3 shadow-lg"
               />
-            }
-          />
+            ) : null}
+          </div>
         }
         toolbar={
           results.length > 0 ? (
