@@ -240,6 +240,8 @@ export default function Home() {
         }}
         onPrev={canPrev ? handlePrev : undefined}
         onNext={canNext ? handleNext : undefined}
+        playMode={playMode}
+        onTogglePlayMode={togglePlayMode}
         onSeek={handleSeek}
       />
     </main>
