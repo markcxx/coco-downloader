@@ -75,7 +75,7 @@ test('denied storage access, quota exhaustion and server rendering remain safe',
   assert.doesNotThrow(() => server.saveDownloadTasks([]));
 });
 
-test('drawer tab clicks expose every status and preserve browser download links', () => {
+test('drawer lists every status and preserves browser download links', () => {
   const history = loadHistory(storage());
   const utils = { cn: (...values) => values.filter(Boolean).join(' ') };
   const focusUtils = loadSource('src/components/ui/focus-utils.ts');
@@ -83,37 +83,26 @@ test('drawer tab clicks expose every status and preserve browser download links'
     '@/lib/utils': utils,
     './focus-utils': focusUtils,
   });
-  const cardMod = loadSource('src/components/download/DownloadTaskCard.tsx', {
-    '@/lib/utils': utils,
-    '@/components/BrowserDownloadNotice': { BrowserDownloadNotice: () => null },
-  });
-  let activeTab = 'downloading';
   const drawer = loadSource('src/components/DownloadDrawer.tsx', {
-    react: { ...React, useState: () => [activeTab, value => { activeTab = value; }] },
+    react: React,
     '@/lib/download-history': history,
     '@/lib/utils': utils,
-    '@/components/BrowserDownloadNotice': { BrowserDownloadNotice: () => null },
     '@/components/ui/Panel': panelMod,
-    '@/components/download/DownloadTaskCard': cardMod,
   }).DownloadDrawer;
-  const tasks = ['pending', 'downloading', 'browser-ready', 'completed', 'error', 'handed-off'].map(status => task(status, { sourceUrl: `https://audio.example/${status}.mp3` }));
+  const tasks = ['completed', 'error', 'handed-off', 'pending', 'downloading', 'browser-ready'].map(status => task(status, { sourceUrl: `https://audio.example/${status}.mp3` }));
   const props = { tasks, isOpen: true, onOpen() {}, onClose() {}, onRemoveTask() {}, onClearCompleted() {}, onBrowserHandoff() {} };
-  const first = drawer(props);
-  const html = renderToStaticMarkup(first);
-  for (const status of ['pending', 'downloading', 'browser-ready']) assert.ok(html.includes(`Song ${status}`));
-  for (const status of ['completed', 'error', 'handed-off']) assert.ok(!html.includes(`Song ${status}`));
-  assert.ok(html.includes('href="https://audio.example/browser-ready.mp3"'));
-  function clickHistory(element) {
-    if (!React.isValidElement(element)) return false;
-    if (element.type === 'button' && React.Children.toArray(element.props.children).some(c => typeof c === 'string' && c.includes('历史记录'))) {
-      element.props.onClick();
-      return true;
-    }
-    return React.Children.toArray(element.props.children).some(clickHistory);
+  const html = renderToStaticMarkup(drawer(props));
+  for (const status of ['pending', 'downloading', 'browser-ready', 'completed', 'error', 'handed-off']) {
+    assert.ok(html.includes(`Song ${status}`));
   }
-  assert.ok(clickHistory(first));
-  const completedHtml = renderToStaticMarkup(drawer(props));
-  for (const status of ['completed', 'error', 'handed-off']) assert.ok(completedHtml.includes(`Song ${status}`));
-  for (const status of ['pending', 'downloading', 'browser-ready']) assert.ok(!completedHtml.includes(`Song ${status}`));
-  assert.ok(completedHtml.includes('href="https://audio.example/handed-off.mp3"'));
+  const errorIndex = html.indexOf('Song error');
+  assert.ok(errorIndex >= 0);
+  for (const status of ['pending', 'downloading', 'browser-ready']) {
+    assert.ok(html.indexOf(`Song ${status}`) < errorIndex);
+  }
+  for (const status of ['completed', 'handed-off']) {
+    assert.ok(errorIndex < html.indexOf(`Song ${status}`));
+  }
+  assert.ok(html.includes('href="https://audio.example/browser-ready.mp3"'));
+  assert.ok(html.includes('href="https://audio.example/handed-off.mp3"'));
 });
